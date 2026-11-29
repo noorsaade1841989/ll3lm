@@ -742,6 +742,10 @@ window.curriculumData[3] = {};
                         const liveEl = document.getElementById('y3-live-count');
                         if (liveEl) liveEl.innerText = ARABIC_DIGITS_10[currentCount - 1];
 
+                        if (currentCount >= 10) {
+                            window._y3InteractiveCompleted = true;
+                            if (typeof awardCoin === 'function') awardCoin('interactive', 0);
+                        }
                         const wordToSpeak = ARABIC_NUM_WORDS_10[Math.min(9, Math.max(0, itemOrder - 1))];
                         if (typeof speakText === 'function') {
                             speakText(wordToSpeak, () => {
@@ -794,6 +798,10 @@ window.curriculumData[3] = {};
                         } else {
                             playChimeSafe();
                         }
+                        if (touchedSet.size >= 3) {
+                            window._y3InteractiveCompleted = true;
+                            if (typeof awardCoin === 'function') awardCoin('interactive', 0);
+                        }
                         if (typeof speakText === 'function') {
                             speakText(hv.speak || '', () => {
                                 if (touchedSet.size >= 3) {
@@ -833,6 +841,10 @@ window.curriculumData[3] = {};
                     const tEmoji = document.getElementById('y3-target-emoji');
                     if (tEmoji) tEmoji.innerText = itemData.emoji;
 
+                    if (doneCount >= items.length) {
+                        window._y3InteractiveCompleted = true;
+                        if (typeof awardCoin === 'function') awardCoin('interactive', 0);
+                    }
                     if (typeof speakText === 'function') {
                         speakText(itemData.speak || '', () => {
                             if (doneCount >= items.length) {
@@ -919,21 +931,22 @@ window.curriculumData[3] = {};
             const defData = (typeof getActiveCurriculumObj === 'function') ? getActiveCurriculumObj() : null;
             if (!defData) return;
 
+            if (globalStep === 1 && window._stopActiveSlideAutoAndLine) {
+                window._stopActiveSlideAutoAndLine();
+            }
             renderY3PocoyoStage(defData);
 
-            if (globalStep === 0 && defData.learn?.introTTS && typeof speakText === 'function') {
-                speakText(defData.learn.introTTS, () => {
-                    if (typeof updateNavButtons === 'function') updateNavButtons(true);
-                    if (typeof showCenterAction === 'function') showCenterAction(() => handleNextClick(), false);
-                });
-            } else if (globalStep === 1) {
+            if (globalStep === 1) {
                 const promptTTS = defData.learn?.slides?.[0]?.pocoyoStage?.promptTTS;
-                if (promptTTS && typeof speakText === 'function') speakText(promptTTS);
-            } else if (globalStep === 5 && defData.apply?.pocoyoScene?.narratorTTS && typeof speakText === 'function') {
-                speakText(defData.apply.pocoyoScene.narratorTTS, () => {
-                    if (typeof updateNavButtons === 'function') updateNavButtons(true);
-                    if (typeof showCenterAction === 'function') showCenterAction(() => completeLesson(activeViewSubj), true);
-                });
+                if (promptTTS && typeof speakText === 'function') {
+                    speakText(promptTTS, () => {
+                        if (window._isAutoplayMode && typeof window.scheduleAutoplayAdvance === 'function') {
+                            window.scheduleAutoplayAdvance(2200);
+                        }
+                    });
+                } else if (window._isAutoplayMode && typeof window.scheduleAutoplayAdvance === 'function') {
+                    window.scheduleAutoplayAdvance(2200);
+                }
             }
         };
 
@@ -952,7 +965,9 @@ window.curriculumData[3] = {};
         }
     }
 
-    if (document.readyState === 'loading') {
+    if (typeof window.renderCurrentStep === 'function') {
+        hookYear3PocoyoEngine();
+    } else if (document.readyState === 'loading') {
         window.addEventListener('DOMContentLoaded', hookYear3PocoyoEngine);
     } else {
         setTimeout(hookYear3PocoyoEngine, 0);

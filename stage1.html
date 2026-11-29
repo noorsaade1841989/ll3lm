@@ -2099,14 +2099,30 @@
             updateTTSButtonUI();
         }
 
+        function expandVocalizedSingleChar(ltr, hrk) {
+            if (ltr === 'ا' || ltr === 'أ' || ltr === 'إ') {
+                if (hrk === '\u064E') return 'أَهْ';
+                if (hrk === '\u064F') return 'أُو';
+                if (hrk === '\u0650') return 'إِي';
+                if (hrk === '\u0652') return 'أَأْ';
+            }
+            if (hrk === '\u064E') return `${ltr}\u064Eهْ`;
+            if (hrk === '\u064F') return `${ltr}\u064Fو`;
+            if (hrk === '\u0650') return `${ltr}\u0650ي`;
+            if (hrk === '\u0652') return `أَ${ltr}\u0652`;
+            return ltr + hrk;
+        }
+
         function preprocessTTS(text) {
             if (!text) return '';
-            let clean = String(text).replace(/<[^>]*>/g, ' ');
+            let clean = String(text)
+                .replace(/ﷺ|\uFDFA/g, ' صَلَّى اللهُ عَلَيْهِ وَآلِهِ وَسَلَّمْ ')
+                .replace(/<[^>]*>/g, ' ');
             clean = clean.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, ' ');
             clean = clean.replace(/\u0640+/g, '');
             clean = clean.replace(/([\u064B-\u0650])\u0651/g, '\u0651$1');
 
-            // تصحيح كرسي الهمزة المقلوب إن وجد (أِ -> إِ ، إَ/إُ -> أَ/أُ)
+            // تصحيح كرسي الهمزة للنطق السليم
             clean = clean.replace(/أ\u0650/g, 'إِ').replace(/أ\u064D/g, 'إٍ');
             clean = clean.replace(/إ([\u064E\u064F\u064B\u064C])/g, 'أ$1');
 
@@ -2120,7 +2136,7 @@
                          .replace(/أُول\u0670ئِك/g, 'أُولَئِك')
                          .replace(/\u064E?\u0670/g, '\u064Eا');
 
-            // إبقاء الكلام داخل الأقواس كما هو مكتوب دون حذفه ودون تحويل (ع) إلى عليه السلام
+            // إبقاء الكلام داخل الأقواس كما هو مكتوب دون حذفه
             clean = clean.replace(/[()\[\]{}«»"“”'’﴿﴾]/g, ' ');
 
             let trimmedRaw = clean.trim();
@@ -2129,21 +2145,15 @@
             }
             let singleHarakaMatch = trimmedRaw.match(/^([أاإبتثجحخدذرزسشصضطظعغفقكلمنهوي])([\u064E\u064F\u0650\u0652])$/);
             if (singleHarakaMatch) {
-                let ltr = singleHarakaMatch[1];
-                let hrk = singleHarakaMatch[2];
-                if (ltr === 'ا' || ltr === 'أ' || ltr === 'إ') {
-                    if (hrk === '\u064E') return 'أَهْ';
-                    if (hrk === '\u064F') return 'أُو';
-                    if (hrk === '\u0650') return 'إِي';
-                    if (hrk === '\u0652') return 'أَأْ';
-                }
-                if (hrk === '\u064E') return `${ltr}\u064Eهْ`;
-                if (hrk === '\u064F') return `${ltr}\u064Fو`;
-                if (hrk === '\u0650') return `${ltr}\u0650ي`;
-                if (hrk === '\u0652') return `أَ${ltr}\u0652`;
+                return expandVocalizedSingleChar(singleHarakaMatch[1], singleHarakaMatch[2]);
             }
 
-            clean = clean.replace(/حَرْف([\u064B-\u0652]*)\s+([أاإآبتثجحخدذرزسشصضطظعغفقكلمنهوي])(?=\s|[.،؛:!؟]|$)/g, (match, haraka, ltr) => {
+            // معالجة الحرف المفرد المتحرك قبل الفواصل وعلامات الوقف (مثل: دَ ، الدِّيكْ / ظَ ، ظُ ، ظِ! / بِصَوْتِ بَ؟)
+            clean = clean.replace(/(^|[\s،,:؛!؟?•—\-])([أاإبتثجحخدذرزسشصضطظعغفقكلمنهوي])([\u064E\u064F\u0650\u0652])(?=\s*(?:[،,:؛.!؟?•—\-]|$))/g, (m, pre, ltr, hrk) => {
+                return pre + expandVocalizedSingleChar(ltr, hrk);
+            });
+
+            clean = clean.replace(/حَرْف([\u064B-\u0652]*)\s+([أاإآبتثجحخدذرزسشصضطظعغفقكلمنهوي])(?=\s|[.،,؛:!؟?•—\-]|$)/g, (match, haraka, ltr) => {
                 let name = ARABIC_LETTER_NAMES[ltr] || ltr;
                 return `حَرْف${haraka} ${name}`;
             });
@@ -2160,8 +2170,8 @@
 
             clean = clean.replace(/[:؛—–]+/g, ' ، ');
 
-            // التاء المربوطة: عند الوقف (قبل النقطة أو الفاصلة أو علامات الوقف أو آخر النص) تقرأ هاءً ساكنة فقط، وفي وسط الكلام تقرأ تاءً بحركتها
-            clean = clean.replace(/ة[\u064B-\u0652]*(?=\s*(?:[.،,۔!؟\n]|$))/g, 'هْ');
+            // التاء المربوطة: عند الوقف تقرأ هاءً ساكنة فقط، وفي وسط الكلام تقرأ تاءً بحركتها
+            clean = clean.replace(/ة[\u064B-\u0652]*(?=\s*(?:[.،,۔!؟?\n]|$))/g, 'هْ');
             clean = clean.replace(/ة\u064B/g, 'تًا');
             clean = clean.replace(/ة([\u064C-\u0650])/g, 'ت$1');
             clean = clean.replace(/ة(?=\s+ال)/g, 'تُ');
@@ -2190,22 +2200,28 @@
             if (preferredVoice) utterance.voice = preferredVoice;
         }
 
-        function speakText(text, onEndCallback, customAudioSrc = null) {
+        let _activeSpeechSeq = 0;
+
+        function speakText(text, onEndCallback, customAudioSrc = null, options = {}) {
             if (RAW_YEAR === 1 && !isSecretEditMode) {
                 window._isSpeakingMainQuestion = false;
                 window._questionReadCompleted = true;
                 if (onEndCallback) setTimeout(onEndCallback, 50);
                 return;
             }
+            const mySeq = ++_activeSpeechSeq;
+            const shouldLockOptions = Boolean(options && options.lockOptions);
             let isDone = false;
             clearTimeout(_questionGuardTimer);
 
             const finish = () => {
                 if (!isDone) {
                     isDone = true;
-                    clearTimeout(_questionGuardTimer);
-                    window._isSpeakingMainQuestion = false;
-                    window._questionReadCompleted = true;
+                    if (mySeq === _activeSpeechSeq) {
+                        clearTimeout(_questionGuardTimer);
+                        window._isSpeakingMainQuestion = false;
+                        window._questionReadCompleted = true;
+                    }
                     if (onEndCallback) onEndCallback();
                 }
             };
@@ -2217,25 +2233,37 @@
                 return;
             }
 
+            // إيقاف أي ملف صوتي سابق لمنع تداخل الأصوات
+            const audioObj = document.getElementById('custom-audio');
+            if (audioObj && !customAudioSrc && !audioObj.paused) {
+                try { audioObj.pause(); audioObj.currentTime = 0; } catch (_) {}
+            }
+
             let processedText = preprocessTTS(text);
             if (!isTTSActive || !processedText) {
                 window._isSpeakingMainQuestion = false;
                 window._questionReadCompleted = true;
-                setTimeout(finish, 300);
+                let silentWait = (window._isAutoplayMode && processedText) ? Math.min(4200, Math.max(1600, processedText.length * 55)) : 300;
+                setTimeout(finish, silentWait);
                 return;
             }
 
-            window._questionReadCompleted = false;
-            window._isSpeakingMainQuestion = true;
+            if (shouldLockOptions) {
+                window._questionReadCompleted = false;
+                window._isSpeakingMainQuestion = true;
+            } else {
+                window._isSpeakingMainQuestion = false;
+                window._questionReadCompleted = true;
+            }
 
-            if (customAudioSrc) {
-                let audioObj = document.getElementById('custom-audio');
+            if (customAudioSrc && audioObj) {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 audioObj.src = customAudioSrc;
                 audioObj.onended = finish;
                 audioObj.onerror = finish;
                 let playPromise = audioObj.play();
                 if (playPromise !== undefined) playPromise.catch(() => finish());
-                _questionGuardTimer = setTimeout(finish, Math.max(processedText.length * 110, 3500));
+                _questionGuardTimer = setTimeout(finish, Math.max(processedText.length * 110, 4000));
                 return;
             }
 
@@ -2248,6 +2276,7 @@
                 window.speechSynthesis.cancel();
             }
             let utterance = new SpeechSynthesisUtterance(processedText);
+            utterance._isMainPrompt = shouldLockOptions;
             window._activeUtterance = utterance;
             utterance.lang = 'ar-SA';
             utterance.rate = 0.88;
@@ -2257,8 +2286,11 @@
             utterance.onend = finish;
             utterance.onerror = (ev) => {
                 if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) {
-                    clearTimeout(_questionGuardTimer);
-                    window._isSpeakingMainQuestion = false;
+                    if (mySeq === _activeSpeechSeq) {
+                        clearTimeout(_questionGuardTimer);
+                        window._isSpeakingMainQuestion = false;
+                        window._questionReadCompleted = true;
+                    }
                     return;
                 }
                 finish();
@@ -2272,9 +2304,9 @@
             let lastHoveredBtn = null;
 
             document.addEventListener('mouseover', function(e) {
-                if (!isTTSActive || (typeof isSecretEditMode !== 'undefined' && isSecretEditMode)) return;
+                if (!isTTSActive || window._isAutoplayMode || (typeof isSecretEditMode !== 'undefined' && isSecretEditMode)) return;
 
-                if (!window._questionReadCompleted || window._isSpeakingMainQuestion || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+                if (!window._questionReadCompleted || window._isSpeakingMainQuestion) {
                     return;
                 }
 
@@ -2291,27 +2323,37 @@
                 clearTimeout(hoverTimer);
 
                 hoverTimer = setTimeout(() => {
-                    if (!window._questionReadCompleted || window._isSpeakingMainQuestion || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+                    if (!window._questionReadCompleted || window._isSpeakingMainQuestion || window._isAutoplayMode) {
                         return;
                     }
 
                     let rawOptionText = '';
-                    let mainEl = optBtn.querySelector('.opt-main-text, .token-label');
-                    let subEl = optBtn.querySelector('.opt-sub-detail');
-                    if (mainEl) {
-                        rawOptionText = mainEl.innerText.trim();
-                        if (subEl && subEl.innerText.trim()) {
-                            rawOptionText += ' ، ' + subEl.innerText.trim();
-                        }
+                    const explicitTtsEl = optBtn.hasAttribute('data-tts') ? optBtn : optBtn.querySelector('[data-tts]');
+                    if (explicitTtsEl && explicitTtsEl.getAttribute('data-tts')) {
+                        rawOptionText = explicitTtsEl.getAttribute('data-tts').trim();
                     } else {
-                        rawOptionText = optBtn.innerText.trim();
+                        let mainEl = optBtn.querySelector('.opt-main-text, .token-label');
+                        let subEl = optBtn.querySelector('.opt-sub-detail');
+                        if (mainEl) {
+                            rawOptionText = mainEl.innerText.trim();
+                            if (subEl && subEl.innerText.trim()) {
+                                rawOptionText += ' ، ' + subEl.innerText.trim();
+                            }
+                        } else {
+                            rawOptionText = optBtn.innerText.trim();
+                        }
                     }
 
                     let processed = preprocessTTS(rawOptionText);
                     if (!processed || !('speechSynthesis' in window)) return;
 
-                    if (!window._questionReadCompleted || window._isSpeakingMainQuestion || window.speechSynthesis.speaking) return;
+                    if (!window._questionReadCompleted || window._isSpeakingMainQuestion) return;
+                    if (window.speechSynthesis.speaking) {
+                        if (window._activeUtterance && window._activeUtterance._isMainPrompt) return;
+                        window.speechSynthesis.cancel();
+                    }
                     let u = new SpeechSynthesisUtterance(processed);
+                    u._isHover = true;
                     u.lang = 'ar-SA';
                     u.rate = 0.9;
                     selectBestArabicVoice(u);
@@ -2577,15 +2619,15 @@
         }
 
         function awardCoin(stationType, questionIdx) {
-            if (MAX_COINS_FOR_YEAR === 0) return;
-            if (stationType === 'hajj') {
-                if (questionIdx < MAX_COINS_FOR_YEAR) {
+            if (window._isAutoplayMode || MAX_COINS_FOR_YEAR === 0) return;
+            if (stationType === 'interactive') {
+                subjCoinsList[0] = 'silver';
+            } else if (stationType === 'hajj') {
+                if (questionIdx >= 0 && questionIdx < MAX_COINS_FOR_YEAR) {
                     subjCoinsList[questionIdx] = 'silver';
-                }
-                if (questionIdx + 1 === currentStationTotalQuestions && hajjErrorsCount === 0) {
-                    for (let k = 0; k < MAX_COINS_FOR_YEAR; k++) {
-                        if (subjCoinsList[k] === 'empty') subjCoinsList[k] = 'silver';
-                    }
+                } else {
+                    let emptyIdx = subjCoinsList.findIndex(c => c === 'empty');
+                    if (emptyIdx !== -1) subjCoinsList[emptyIdx] = 'silver';
                 }
             } else if (stationType === 'sadaqah') {
                 let emptyIdx = subjCoinsList.findIndex(c => c === 'empty');
@@ -2697,7 +2739,7 @@
         }
 
         function updateButtonsUI() {
-            let effectiveMaxSubj = (isFreeExplore || isSecretEditMode || playWeek < actualWeek) ? 7 : playMaxSubj;
+            let effectiveMaxSubj = (window._isAutoplayMode || isFreeExplore || isSecretEditMode || playWeek < actualWeek) ? 7 : playMaxSubj;
             for (let i = 1; i <= 7; i++) {
                 let btn = document.getElementById('btn-subj-' + i);
                 if (!btn) continue;
@@ -2710,19 +2752,23 @@
         }
 
         function openSubject(subjId) {
-            let effectiveMaxSubj = (isFreeExplore || isSecretEditMode || playWeek < actualWeek) ? 7 : playMaxSubj;
-            if (subjId > effectiveMaxSubj && !isFreeExplore && !isSecretEditMode) return;
+            let effectiveMaxSubj = (window._isAutoplayMode || isFreeExplore || isSecretEditMode || playWeek < actualWeek) ? 7 : playMaxSubj;
+            if (subjId > effectiveMaxSubj && !window._isAutoplayMode && !isFreeExplore && !isSecretEditMode) return;
+            clearTimeout(window._autoplayTimer);
             if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('custom-audio').pause();
             activeViewSubj = subjId;
             globalStep = 0;
+            window._y2InteractiveCompleted = false;
+            window._y3InteractiveCompleted = false;
             document.documentElement.style.setProperty('--tree-focus-y', SUBJ_TREE_FOCUS_Y[subjId] || '50%');
 
-            subjCoinsList = isReviewMode ? new Array(MAX_COINS_FOR_YEAR).fill('empty') : loadSubjCoins(playWeek, subjId);
+            subjCoinsList = (isReviewMode || window._isAutoplayMode) ? new Array(MAX_COINS_FOR_YEAR).fill('empty') : loadSubjCoins(playWeek, subjId);
             hajjErrorsCount = 0;
             currentQuestionIdx = 0;
             sessionHajjQuestions = [];
+            updateButtonsUI();
             updateHeaderScoreUI();
             updateGiftDiamondUI();
             document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
@@ -2762,7 +2808,7 @@
         }
 
         function isAssessmentSkippedForCurrent(defData) {
-            return SCHOOL_YEAR === 2 || Boolean(defData && defData.play && defData.play.skipQuiz);
+            return Boolean(window._isAutoplayMode) || SCHOOL_YEAR === 2 || Boolean(defData && defData.play && defData.play.skipQuiz);
         }
 
         function jumpToStep(targetStep) {
@@ -3151,13 +3197,21 @@
             card.className = 'fancy-card quiz-card';
 
             let { stem, focus } = extractQuestionStemAndFocus(qObj);
+            let spokenQ = qObj.tts || ((focus && focus !== stem) ? `${stem} ، ${focus}` : (stem || focus));
             let qBox = document.createElement('div');
             qBox.className = 'quiz-question-box';
+            qBox.style.cursor = 'pointer';
+            qBox.title = 'اضغط لإعادة سماع السؤال';
             qBox.innerHTML = `
-                <div style="font-size:0.82rem; font-weight:900; color:#0284c7; margin-bottom:4px;">🕋 السُّؤَالُ (${currentQuestionIdx + 1} مِنْ ${currentStationTotalQuestions})</div>
+                <div style="font-size:0.82rem; font-weight:900; color:#0284c7; margin-bottom:4px;">🕋 السُّؤَالُ (${currentQuestionIdx + 1} مِنْ ${currentStationTotalQuestions}) 🔊</div>
                 <p class="quiz-question-stem" data-edit-field="q_stem">${colorizeHarakaAndMadd(stem)}</p>
                 ${focus ? `<div class="quiz-focus-target" data-edit-field="q_focus">${colorizeHarakaAndMadd(focus)}</div>` : ''}
             `;
+            qBox.onclick = (ev) => {
+                if (isSecretEditMode) return;
+                ev.stopPropagation();
+                speakText(spokenQ, null, null, { lockOptions: false });
+            };
             card.appendChild(qBox);
 
             let isTrueFalse = Boolean(qObj.isTrueFalse) || (Array.isArray(qObj.options) && qObj.options.length === 2);
@@ -3233,9 +3287,20 @@
             contentDiv.appendChild(card);
 
             updateNavButtons(true);
-            showCornerAction(() => handleNextClick(), false);
-            let spokenQ = qObj.tts || ((focus && focus !== stem) ? `${stem} ، ${focus}` : stem);
-            speakText(spokenQ, () => { updateNavButtons(true); });
+            showCenterAction(() => {
+                if (!isAnswered) {
+                    isAnswered = true;
+                    if (currentQuestionIdx + 1 < currentStationTotalQuestions) {
+                        currentQuestionIdx++;
+                        renderCurrentStep();
+                    } else {
+                        handleNextClick();
+                    }
+                } else {
+                    handleNextClick();
+                }
+            }, false, null);
+            speakText(spokenQ, () => { updateNavButtons(true); }, null, { lockOptions: true });
             if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
         }
 
@@ -3416,7 +3481,7 @@
 
             updateNavButtons(true);
             showCenterAction(() => handleNextClick(), false, '🪙');
-            speakText(promptTxt, () => { updateNavButtons(true); });
+            speakText(promptTxt, () => { updateNavButtons(true); }, null, { lockOptions: true });
             if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
         }
 
@@ -3545,7 +3610,7 @@
                             isCompleted = true;
                             itemsZone.querySelectorAll('.collectible-token').forEach(b => { b.disabled = true; });
                             let pSpan = promptBox.querySelector('[data-edit-field="gift_prompt"]');
-                            if (pSpan) pSpan.innerHTML = '🌟 أَحْسَنْتَ المُحَاوَلَةَ! اضْغَطْ عَلَى زِرِّ المُتَابَعَةِ لِلِانْتِقَالِ ⬅';
+                            if (pSpan) pSpan.innerHTML = 'اضْغَطْ عَلَى زِرِّ المُتَابَعَةِ لِلِانْتِقَالِ ⬅';
                             updateNavButtons(true);
                             setTimeout(() => showCenterAction(() => handleNextClick(), false, '➡️'), 500);
                         }
@@ -3558,7 +3623,9 @@
             card.appendChild(basketZone);
             contentDiv.appendChild(card);
 
-            speakText(cfg.prompt, () => { updateNavButtons(true); });
+            updateNavButtons(true);
+            showCenterAction(() => handleNextClick(), false, '🎁');
+            speakText(cfg.prompt, () => { updateNavButtons(true); }, null, { lockOptions: true });
             if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
         }
 
@@ -3617,9 +3684,17 @@
             contentDiv.appendChild(card);
 
             let rawSteps = defData?.apply?.applyTTS || defData?.apply?.pocoyoScene?.narratorTTS || ((defData && defData.apply && Array.isArray(defData.apply.steps) && defData.apply.steps.length > 0) ? defData.apply.steps.join(' ، ') : stepsArr.join(' ، '));
+            updateNavButtons(true);
+            if (!window._isAutoplayMode) {
+                showCenterAction(() => completeLesson(activeViewSubj), true);
+            }
             speakText(rawSteps, () => {
                 updateNavButtons(true);
-                showCenterAction(() => completeLesson(activeViewSubj), true);
+                if (window._isAutoplayMode) {
+                    window.scheduleAutoplayAdvance(1300);
+                } else {
+                    showCenterAction(() => completeLesson(activeViewSubj), true);
+                }
             });
             if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
         }
@@ -3662,8 +3737,13 @@
             }
 
             if (!isSecretEditMode) {
+                if (window._isAutoplayMode && (globalStep === 2 || globalStep === 3 || globalStep === 4)) {
+                    globalStep = 5;
+                    renderCurrentStep();
+                    return;
+                }
                 if (globalStep === 1 && currentData && currentData.learn && currentData.learn.skipSom) {
-                    globalStep = (SCHOOL_YEAR === 2) ? 5 : 2;
+                    globalStep = (window._isAutoplayMode || SCHOOL_YEAR === 2) ? 5 : 2;
                     renderCurrentStep();
                     return;
                 }
@@ -3721,11 +3801,17 @@
 
                 contentDiv.appendChild(card);
 
-                showCenterAction(() => handleNextClick(), false, SUBJ_EMOJIS[activeViewSubj]);
+                if (!window._isAutoplayMode) {
+                    showCenterAction(() => handleNextClick(), false, SUBJ_EMOJIS[activeViewSubj]);
+                }
                 updateNavButtons(true);
                 speakText(defData.learn?.introTTS || `${bannerInfo.title} ، ${bannerInfo.goal}`, () => {
-                    showCenterAction(() => handleNextClick(), false, SUBJ_EMOJIS[activeViewSubj]);
                     updateNavButtons(true);
+                    if (window._isAutoplayMode) {
+                        window.scheduleAutoplayAdvance(1200);
+                    } else {
+                        showCenterAction(() => handleNextClick(), false, SUBJ_EMOJIS[activeViewSubj]);
+                    }
                 }, defData.learn?.audio);
                 if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
             }
@@ -3936,12 +4022,12 @@
                         const handleSlideFinished = () => {
                             clearLineHighlight();
                             if (onDone) onDone();
-                            if (isSlideAutoPlay && !isSecretEditMode) {
+                            if ((isSlideAutoPlay || window._isAutoplayMode) && !isSecretEditMode) {
                                 if (currentSlide < slides.length - 1) {
                                     clearTimeout(autoAdvanceTimer);
-                                    let waitMs = isTTSActive ? 500 : 3200;
+                                    let waitMs = isTTSActive ? 550 : 2800;
                                     autoAdvanceTimer = setTimeout(() => {
-                                        if (!isSlideAutoPlay) return;
+                                        if (!isSlideAutoPlay && !window._isAutoplayMode) return;
                                         currentSlide++;
                                         updateSlider();
                                         playCurrentSlideAudio(() => updateNavButtons(true));
@@ -3949,6 +4035,9 @@
                                 } else {
                                     setAutoPlayUI(false);
                                     updateNavButtons(true);
+                                    if (window._isAutoplayMode && !window._isInlineVideoPlaying) {
+                                        window.scheduleAutoplayAdvance(1300);
+                                    }
                                 }
                             }
                         };
@@ -4040,10 +4129,10 @@
                         if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
                     };
 
-                    nextBtn.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (currentSlide < slides.length - 1) { currentSlide++; updateSlider(); playCurrentSlideAudio(); } };
-                    prevBtn.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); if (currentSlide > 0) { currentSlide--; updateSlider(); playCurrentSlideAudio(); } };
-                    clickOverlay.onclick = (e) => { e.stopPropagation(); playCurrentSlideAudio(); };
-                    soundIcon.onclick = (e) => { e.stopPropagation(); playCurrentSlideAudio(); };
+                    nextBtn.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); if (currentSlide < slides.length - 1) { currentSlide++; updateSlider(); playCurrentSlideAudio(); } };
+                    prevBtn.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); if (currentSlide > 0) { currentSlide--; updateSlider(); playCurrentSlideAudio(); } };
+                    clickOverlay.onclick = (e) => { e.stopPropagation(); if (window._isAutoplayMode) return; stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); playCurrentSlideAudio(); };
+                    soundIcon.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); playCurrentSlideAudio(); };
 
                     imgBox.appendChild(imgEl);
                     imgBox.appendChild(cardStageEl);
@@ -4054,12 +4143,19 @@
                     card.appendChild(sliderContainer);
                     contentDiv.appendChild(card);
 
+                    window._isInlineVideoPlaying = false;
                     updateSlider();
                     updateNavButtons(true);
-                    showCenterAction(() => handleNextClick(), false, null);
+                    if (window._isAutoplayMode) {
+                        setAutoPlayUI(true);
+                    } else {
+                        showCenterAction(() => handleNextClick(), false, null);
+                    }
                     playCurrentSlideAudio(() => {
                         updateNavButtons(true);
-                        showCenterAction(() => handleNextClick(), false, null);
+                        if (!window._isAutoplayMode) {
+                            showCenterAction(() => handleNextClick(), false, null);
+                        }
                     });
                 };
 
@@ -4067,7 +4163,7 @@
                 let hasCustomVideo = Boolean(defData.learn?.video && String(defData.learn.video).startsWith('data:video'));
 
                 // سياسة الفيديوهات حسب الصفوف:
-                // - الصف الأول (SCHOOL_YEAR === 1): فيديوهات فقط (الفيديوهات الـ 8 الموزعة على الأسابيع)
+                // - الصف الأول (SCHOOL_YEAR === 1): فيديوهات فقط (الفيديوهات الـ 7 الموزعة على الأختام السبعة)
                 // - الصفوف 2 إلى 5 (SCHOOL_YEAR >= 2 && SCHOOL_YEAR <= 5): بدون فيديوهات إطلاقاً (شرائح فقط إلا إذا رفع المعلم فيديو مخصصاً في وضع التعديل)
                 // - الصفان 6 و7 (SCHOOL_YEAR === 6 || SCHOOL_YEAR === 7): زر الفيديو يضاء ويعمل الفيديو إن وُجد ملف فيديو خاص بالدرس، ويبدو الزر مطفأ وتظهر الشرائح إن لم يوجد
                 let isGrades2To5 = (SCHOOL_YEAR >= 2 && SCHOOL_YEAR <= 5);
@@ -4104,10 +4200,19 @@
                             vidEl.load();
                             vidEl.onloadeddata = () => {
                                 updateNavButtons(true);
+                                if (window._isAutoplayMode && !isSecretEditMode) {
+                                    vidEl.play().catch(() => {
+                                        window.scheduleAutoplayAdvance(3000);
+                                    });
+                                }
                             };
-                        } else if (isSecretEditMode) {
+                        } else {
                             updateNavButtons(true);
-                            attachEditHooksToCurrentStation(defData);
+                            if (isSecretEditMode) {
+                                attachEditHooksToCurrentStation(defData);
+                            } else if (window._isAutoplayMode) {
+                                window.scheduleAutoplayAdvance(2400);
+                            }
                         }
                     };
 
@@ -4118,6 +4223,11 @@
                     vidEl.onended = () => {
                         if (typeof window.recordYear1VideoWatch === 'function') {
                             window.recordYear1VideoWatch(sealVidIdx);
+                        }
+                        if (window._isAutoplayMode) {
+                            window.scheduleAutoplayAdvance(900);
+                        } else if (!isSecretEditMode && typeof window.resolveAndPlaySealAudio === 'function') {
+                            window.resolveAndPlaySealAudio(sealVidIdx, 1, null);
                         }
                     };
 
@@ -4157,8 +4267,10 @@
                             let vidStage = fancyCard.querySelector('.sawm-inline-video-stage');
                             if (!isShowingVideo) {
                                 isShowingVideo = true;
+                                window._isInlineVideoPlaying = true;
+                                clearTimeout(window._autoplayTimer);
                                 if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                                 sliderContainer.style.display = 'none';
                                 if (!vidStage) {
                                     vidStage = document.createElement('div');
@@ -4171,19 +4283,27 @@
                                         vEl.onplay = () => { if (isMusicPlaying && bgMusic) bgMusic.volume = 0.02; };
                                         vEl.onpause = () => { if (isMusicPlaying && bgMusic) bgMusic.volume = 0.15; };
                                         vEl.onended = () => {
+                                            window._isInlineVideoPlaying = false;
                                             if (isMusicPlaying && bgMusic) bgMusic.volume = 0.15;
                                             updateNavButtons(true);
+                                            if (window._isAutoplayMode) {
+                                                window.scheduleAutoplayAdvance(1100);
+                                            }
                                         };
                                     }
                                 } else {
                                     vidStage.style.display = 'flex';
                                 }
                                 const vEl = vidStage.querySelector('video');
-                                if (vEl && !isSecretEditMode) vEl.play().catch(() => {});
+                                if (vEl && !isSecretEditMode) vEl.play().catch(() => {
+                                    window._isInlineVideoPlaying = false;
+                                    if (window._isAutoplayMode) window.scheduleAutoplayAdvance(2500);
+                                });
                                 miniBtn.innerHTML = '📖';
                                 updateNavButtons(true);
                             } else {
                                 isShowingVideo = false;
+                                window._isInlineVideoPlaying = false;
                                 if (vidStage) {
                                     const vEl = vidStage.querySelector('video');
                                     if (vEl) vEl.pause();
@@ -4264,18 +4384,187 @@
             }
         }
 
-        function completeLesson(subjId) {
-            playCorrectChime();
-            if (!isSecretEditMode) {
-                localStorage.setItem(`seal_done_${SAVE_KEY}_w${playWeek}_s${subjId}`, 'true');
-                if (typeof window.syncAl3lmStudentProgressSnapshot === 'function') window.syncAl3lmStudentProgressSnapshot();
+        // ================= محرك التقييم الصوتي ذو المستويات الثلاثة بالوراثة التنازلية (O1_1 .. O7_3) =================
+        window._resolvedSealAudioCache = window._resolvedSealAudioCache || {};
+
+        window.computeSealRewardTier = function(subjId) {
+            if (SCHOOL_YEAR === 1) return 1;
+            if (SCHOOL_YEAR === 2) {
+                return window._y2InteractiveCompleted ? 1 : 3;
             }
-            updateSealBatteriesUI();
+            const earned = Array.isArray(subjCoinsList)
+                ? subjCoinsList.filter(c => c === 'silver' || c === 'gold').length
+                : 0;
+            if (MAX_COINS_FOR_YEAR <= 1) {
+                return (earned >= 1) ? 1 : 3;
+            }
+            if (MAX_COINS_FOR_YEAR === 2) {
+                if (earned >= 2) return 1;
+                if (earned === 1) return 2;
+                return 3;
+            }
+            if (earned >= 3) return 1;
+            if (earned >= 1) return 2;
+            return 3;
+        };
+
+        window.resolveAndPlaySealAudio = function(sealId, tier, onDone) {
+            const safeSeal = Math.min(7, Math.max(1, parseInt(sealId, 10) || 1));
+            const safeTier = Math.min(3, Math.max(1, parseInt(tier, 10) || 1));
+            const cacheKey = `y${RAW_YEAR}_O${safeSeal}_${safeTier}`;
+
+            if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+            const audioObj = document.getElementById('custom-audio');
+            const bgMusic = document.getElementById('bg-music');
+            let finished = false;
+            let guardTmr = null;
+
+            const finishAudio = () => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(guardTmr);
+                if (isMusicPlaying && bgMusic && RAW_YEAR !== 1) bgMusic.volume = 0.15;
+                if (typeof onDone === 'function') onDone();
+            };
+
+            const fallbackSpeakByTier = () => {
+                if (RAW_YEAR === 1) {
+                    setTimeout(finishAudio, 400);
+                    return;
+                }
+                const fallbackPhrases = {
+                    1: 'مُمْتَازْ! أَتْمَمْتَ الدَّرْسْ.',
+                    2: 'جَيِّدْ! أَتْمَمْتَ الدَّرْسْ.',
+                    3: 'أَعِدِ المُحَاوَلَةَ لِتَحْصُلَ عَلَى النِّقَاطْ.'
+                };
+                if (!isTTSActive) {
+                    setTimeout(finishAudio, 900);
+                    return;
+                }
+                speakText(fallbackPhrases[safeTier] || fallbackPhrases[1], finishAudio);
+            };
+
+            if (!audioObj) {
+                fallbackSpeakByTier();
+                return;
+            }
+
+            window._missingSealAudioDirs = window._missingSealAudioDirs || {};
+            const baseExts = ['.mp3', '.m4a', '.wav', '.ogg'];
+            const exts = window._detectedSealAudioExt
+                ? [window._detectedSealAudioExt, ...baseExts.filter(e => e !== window._detectedSealAudioExt)]
+                : baseExts;
+            const candidates = [];
+            if (window._resolvedSealAudioCache[cacheKey]) {
+                candidates.push(window._resolvedSealAudioCache[cacheKey]);
+            }
+            for (let yr = RAW_YEAR; yr >= 1; yr--) {
+                const dir = `assets/y${yr}/audio`;
+                if (window._missingSealAudioDirs[dir]) continue;
+                for (const ext of exts) {
+                    candidates.push(`${dir}/O${safeSeal}_${safeTier}${ext}`);
+                }
+            }
+            for (const ext of exts) {
+                candidates.push(`assets/audio/O${safeSeal}_${safeTier}${ext}`);
+            }
+            for (const ext of exts) {
+                candidates.push(`assets/audio/o${safeSeal}_${safeTier}${ext}`);
+            }
+            let uniqueCandidates = [...new Set(candidates)];
+            window._lastProbedSealAudioCandidates = uniqueCandidates.slice();
+            let idx = 0;
+
+            const tryPlayCandidate = () => {
+                if (finished) return;
+                if (idx >= uniqueCandidates.length) {
+                    fallbackSpeakByTier();
+                    return;
+                }
+                const src = uniqueCandidates[idx++];
+                clearTimeout(guardTmr);
+                audioObj.onended = null;
+                audioObj.onerror = null;
+                audioObj.onloadedmetadata = null;
+
+                let loadTimedOut = false;
+                const probeTmr = setTimeout(() => {
+                    loadTimedOut = true;
+                    tryPlayCandidate();
+                }, 2200);
+
+                audioObj.onloadedmetadata = () => {
+                    if (loadTimedOut || finished) return;
+                    clearTimeout(probeTmr);
+                    window._resolvedSealAudioCache[cacheKey] = src;
+                    const dotIdx = src.lastIndexOf('.');
+                    if (dotIdx !== -1) window._detectedSealAudioExt = src.slice(dotIdx);
+                    if (isMusicPlaying && bgMusic && RAW_YEAR !== 1) bgMusic.volume = 0.03;
+                    const durMs = (isFinite(audioObj.duration) && audioObj.duration > 0)
+                        ? Math.ceil(audioObj.duration * 1000) + 900
+                        : 9500;
+                    clearTimeout(guardTmr);
+                    guardTmr = setTimeout(finishAudio, durMs);
+                    const p = audioObj.play();
+                    if (p !== undefined) {
+                        p.catch(() => {
+                            if (!finished) fallbackSpeakByTier();
+                        });
+                    }
+                };
+                audioObj.onended = () => {
+                    clearTimeout(probeTmr);
+                    finishAudio();
+                };
+                audioObj.onerror = () => {
+                    if (loadTimedOut || finished) return;
+                    clearTimeout(probeTmr);
+                    const slashIdx = src.lastIndexOf('/');
+                    const d = slashIdx > 0 ? src.slice(0, slashIdx) : '';
+                    if (d.startsWith('assets/y') && d.endsWith('/audio')) {
+                        window._dirFailCounts = window._dirFailCounts || {};
+                        window._dirFailCounts[d] = (window._dirFailCounts[d] || 0) + 1;
+                        if (window._dirFailCounts[d] >= baseExts.length) {
+                            window._missingSealAudioDirs[d] = true;
+                        }
+                    }
+                    tryPlayCandidate();
+                };
+                audioObj.src = src;
+                audioObj.load();
+            };
+
+            if ((location.protocol === 'http:' || location.protocol === 'https:') && typeof fetch === 'function' && !window._resolvedSealAudioCache[cacheKey]) {
+                Promise.all(uniqueCandidates.map(u =>
+                    fetch(u, { method: 'HEAD' }).then(r => r.ok ? u : null).catch(() => null)
+                )).then(results => {
+                    if (finished) return;
+                    const found = results.filter(Boolean);
+                    if (found.length > 0) {
+                        uniqueCandidates = found;
+                        idx = 0;
+                    }
+                    tryPlayCandidate();
+                });
+            } else {
+                tryPlayCandidate();
+            }
+        };
+
+        function completeLesson(subjId) {
+            if (window._isAutoplayMode) {
+                window.advanceAutoplayAfterSeal(subjId);
+                return;
+            }
+
             let contentDiv = document.getElementById('main-content');
             document.getElementById('next-btn').disabled = true;
             document.getElementById('prev-btn').disabled = true;
 
             if (isFreeExplore || isReviewMode || isSecretEditMode) {
+                playCorrectChime();
                 contentDiv.innerHTML = `<div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; width:100%;"><div style="font-size: clamp(6rem, 22vmin, 11rem);">🔓</div><h1 style="color:#0369a1;">تَمَّ الاِسْتِكْشَافُ</h1></div>`;
                 setTimeout(() => {
                     if (subjId < 7) { activeViewSubj = subjId + 1; initApp(); }
@@ -4284,9 +4573,28 @@
                 return;
             }
 
+            // حفظ النقاط الفعلية بدقة (حتى لو كانت صفراً بسبب التخطي) لمنع احتساب نقاط وهمية
+            if (MAX_COINS_FOR_YEAR > 0) {
+                saveSubjCoins(playWeek, subjId, subjCoinsList);
+            }
+            const tier = window.computeSealRewardTier(subjId);
+            if (tier <= 2) playCorrectChime();
+            else playWrongTone();
+
+            localStorage.setItem(`seal_done_${SAVE_KEY}_w${playWeek}_s${subjId}`, 'true');
+            if (typeof window.syncAl3lmStudentProgressSnapshot === 'function') window.syncAl3lmStudentProgressSnapshot();
+            updateSealBatteriesUI();
+
+            const tierVisuals = {
+                1: { icon: '🌟', label: 'مُمْتَازْ!', color: '#15803d' },
+                2: { icon: '👍', label: 'جَيِّدْ!', color: '#0284c7' },
+                3: { icon: '🔄', label: 'أَعِدِ المُحَاوَلَةْ!', color: '#b45309' }
+            };
+            const tv = tierVisuals[tier] || tierVisuals[1];
+            contentDiv.innerHTML = `<div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; width:100%; gap:8px;"><div style="font-size: clamp(6.5rem, 24vmin, 12rem); line-height:1;">${tv.icon}</div><h1 style="color:${tv.color}; font-weight:900;">${tv.label}</h1></div>`;
+
             if (subjId < 7) {
-                contentDiv.innerHTML = `<div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100%; width:100%;"><div style="font-size: clamp(7rem, 26vmin, 13rem);">⭐</div><h1 style="color:#15803d;">أَحْسَنْت!</h1></div>`;
-                speakText('أَحْسَنْت! أَتْمَمْتَ الدَّرْسْ', () => {
+                window.resolveAndPlaySealAudio(subjId, tier, () => {
                     if (playWeek === actualWeek && subjId === actualSubj) {
                         actualSubj++;
                         localStorage.setItem(`student_subj_${SAVE_KEY}`, actualSubj);
@@ -4296,26 +4604,30 @@
                     initApp();
                 });
             } else {
+                const finishedW = playWeek;
+                const finishedLtr = getAbjadChar(finishedW - 1);
                 if (playWeek === actualWeek && subjId === actualSubj) {
                     actualSubj = 1;
                     if (actualWeek < TOTAL_WEEKS) actualWeek++;
                     localStorage.setItem(`student_week_${SAVE_KEY}`, actualWeek);
                     localStorage.setItem(`student_subj_${SAVE_KEY}`, actualSubj);
                 }
-                const finishedW = Math.max(1, actualWeek - 1);
-                const finishedLtr = getAbjadChar(finishedW - 1);
-                const relScore = typeof getWeekRelativeScore === 'function' ? getWeekRelativeScore(finishedW) : 3;
+                const relScore = typeof getWeekRelativeScore === 'function' ? getWeekRelativeScore(finishedW) : 0;
                 const maxPer = Math.max(1, typeof MAX_COINS_FOR_YEAR !== 'undefined' ? MAX_COINS_FOR_YEAR : 3);
                 const scoreStr = `${relScore} / ${maxPer} ⭐`;
-                if (typeof window.recordUnitCompletionAndExitToStudentPortal === 'function') {
-                    window.recordUnitCompletionAndExitToStudentPortal(contentDiv, {
-                        year: RAW_YEAR,
-                        week: finishedW,
-                        letter: finishedLtr,
-                        title: `حرف (${finishedLtr}) — الوحدة ${finishedW}`,
-                        score: scoreStr
-                    });
-                }
+
+                // تشغيل الصوت الختامي للختم السابع (O7_1..O7_3) كاملاً قبل الانتقال إلى بوابة التلميذ
+                window.resolveAndPlaySealAudio(7, tier, () => {
+                    if (typeof window.recordUnitCompletionAndExitToStudentPortal === 'function') {
+                        window.recordUnitCompletionAndExitToStudentPortal(contentDiv, {
+                            year: RAW_YEAR,
+                            week: finishedW,
+                            letter: finishedLtr,
+                            title: `حرف (${finishedLtr}) — الوحدة ${finishedW}`,
+                            score: scoreStr
+                        });
+                    }
+                });
             }
         }
 
@@ -5297,7 +5609,7 @@
             }, { passive: true });
         })();
 
-        // ================= ٤. الحارس الجذري الشامل للقارئ الصوتي (قفل الخيارات قبل السؤال + إصلاح التاء المربوطة) =================
+        // ================= ٤. الحارس الذكي للقارئ الصوتي (يقفل الخيارات أثناء قراءة السؤال الرئيسي فقط دون تعطيل الحوم) =================
         (function setupTTSQuestionFirstGuard() {
             if (!('speechSynthesis' in window)) return;
 
@@ -5307,22 +5619,22 @@
             window.speechSynthesis.speak = function(utterance) {
                 if (!utterance) return;
 
-                clearTimeout(_questionEndGraceTimer);
-                window._questionReadCompleted = false;
-                window._isSpeakingMainQuestion = true;
-
-                const onQuestionDone = () => {
+                if (utterance._isMainPrompt) {
                     clearTimeout(_questionEndGraceTimer);
-                    _questionEndGraceTimer = setTimeout(() => {
-                        if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+                    window._questionReadCompleted = false;
+                    window._isSpeakingMainQuestion = true;
+
+                    const onQuestionDone = () => {
+                        clearTimeout(_questionEndGraceTimer);
+                        _questionEndGraceTimer = setTimeout(() => {
                             window._isSpeakingMainQuestion = false;
                             window._questionReadCompleted = true;
-                        }
-                    }, 220);
-                };
+                        }, 160);
+                    };
 
-                utterance.addEventListener('end', onQuestionDone);
-                utterance.addEventListener('error', onQuestionDone);
+                    utterance.addEventListener('end', onQuestionDone);
+                    utterance.addEventListener('error', onQuestionDone);
+                }
 
                 return _nativeSpeak(utterance);
             };
@@ -6526,6 +6838,275 @@ body.is-installed-pwa .al3lm-orient-cycle-btn {
             }
         } catch (_) {}
     };
+})();
+</script>
+
+<!-- ==================== محرك التشغيل التلقائي الشامل للمدرسة عبر السنوات السبع (1 - 7) ==================== -->
+<style id="al3lm-school-autoplay-styles">
+    .al3lm-autoplay-sidebar-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        width: clamp(46px, 6.4vmin, 58px);
+        padding: 6px 4px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+        border: 2px solid #38bdf8;
+        color: #e0f2fe;
+        cursor: pointer;
+        font-family: 'Cairo', sans-serif;
+        font-weight: 900;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+        transition: all 0.22s ease;
+        flex-shrink: 0;
+        user-select: none;
+    }
+    body.year1-minimal-mode .al3lm-autoplay-sidebar-btn {
+        width: 100%;
+    }
+    .al3lm-autoplay-sidebar-btn:hover {
+        transform: scale(1.06);
+        border-color: #fde047;
+    }
+    .al3lm-autoplay-sidebar-btn.is-active {
+        background: linear-gradient(135deg, #15803d, #047857);
+        border-color: #fde047;
+        color: #fef08a;
+        box-shadow: 0 0 18px rgba(250, 204, 21, 0.65);
+        animation: autoplayPulseGlow 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes autoplayPulseGlow {
+        0% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.45); }
+        100% { box-shadow: 0 0 22px rgba(34, 197, 94, 0.85); }
+    }
+    .al3lm-autoplay-sidebar-btn .ap-ico {
+        font-size: clamp(1rem, 2.5vmin, 1.3rem);
+        line-height: 1;
+    }
+    .al3lm-autoplay-sidebar-btn .ap-txt {
+        font-size: clamp(0.58rem, 1.45vmin, 0.72rem);
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+    .al3lm-autoplay-finish-card {
+        width: min(680px, 94%);
+        margin: auto;
+        background: linear-gradient(145deg, #ffffff 0%, #f0fdf4 100%);
+        border: 3.5px solid #22c55e;
+        border-radius: 30px;
+        padding: clamp(20px, 4vmin, 36px);
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 16px;
+    }
+    .al3lm-autoplay-start-points-btn {
+        background: linear-gradient(135deg, #eab308, #ca8a04);
+        color: #0f172a;
+        border: 3px solid #fef08a;
+        border-radius: 999px;
+        padding: 12px 32px;
+        font-family: 'Cairo', sans-serif;
+        font-size: clamp(1.05rem, 2.8vmin, 1.35rem);
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(202, 138, 4, 0.42);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .al3lm-autoplay-start-points-btn:hover {
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: 0 14px 30px rgba(202, 138, 4, 0.6);
+    }
+</style>
+
+<script>
+(function setupSchoolWideAutoplayEngine() {
+    window._isAutoplayMode = false;
+    window._autoplayTimer = null;
+
+    function updateAutoplayButtonUI() {
+        const btn = document.getElementById('al3lm-autoplay-btn');
+        if (!btn) return;
+        const active = Boolean(window._isAutoplayMode);
+        btn.classList.toggle('is-active', active);
+        btn.title = active ? 'إيقاف التشغيل التلقائي' : 'التشغيل التلقائي لدروس اليوم (مشاهدة متواصلة بلا أسئلة)';
+        btn.innerHTML = active
+            ? '<span class="ap-ico">⏸️</span><span class="ap-txt">إِيقَاف</span>'
+            : '<span class="ap-ico">▶️</span><span class="ap-txt">تِلْقَائِيّ</span>';
+        document.body.classList.toggle('autoplay-mode-active', active);
+    }
+
+    function injectAutoplaySidebarButton() {
+        const sidebar = document.getElementById('seals-sidebar');
+        if (!sidebar || document.getElementById('al3lm-autoplay-btn')) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'al3lm-autoplay-btn';
+        btn.className = 'al3lm-autoplay-sidebar-btn';
+        btn.onclick = (e) => {
+            e.stopPropagation();
+            window.toggleSchoolAutoplay();
+        };
+
+        const y1HomeBtn = document.getElementById('y1-home-return-btn');
+        if (y1HomeBtn && y1HomeBtn.nextSibling) {
+            sidebar.insertBefore(btn, y1HomeBtn.nextSibling);
+        } else {
+            sidebar.insertBefore(btn, sidebar.firstChild);
+        }
+        updateAutoplayButtonUI();
+    }
+
+    window.scheduleAutoplayAdvance = function(delayMs) {
+        clearTimeout(window._autoplayTimer);
+        if (!window._isAutoplayMode) return;
+        window._autoplayTimer = setTimeout(() => {
+            if (!window._isAutoplayMode) return;
+            window.triggerAutoplayNextStep();
+        }, Math.max(250, delayMs || 1200));
+    };
+
+    window.advanceAutoplayAfterSeal = function(subjId) {
+        clearTimeout(window._autoplayTimer);
+        if (!window._isAutoplayMode) return;
+        if (subjId < 7) {
+            openSubject(subjId + 1);
+        } else {
+            window.finishSchoolAutoplaySession();
+        }
+    };
+
+    window.triggerAutoplayNextStep = function() {
+        clearTimeout(window._autoplayTimer);
+        if (!window._isAutoplayMode) return;
+
+        if (SCHOOL_YEAR === 1) {
+            if (activeViewSubj < 7) {
+                openSubject(activeViewSubj + 1);
+            } else {
+                window.finishSchoolAutoplaySession();
+            }
+            return;
+        }
+
+        const defData = (typeof getActiveCurriculumObj === 'function') ? getActiveCurriculumObj() : null;
+        if (globalStep === 0) {
+            globalStep = (defData && defData.learn && defData.learn.skipSom) ? 5 : 1;
+            renderCurrentStep();
+        } else if (globalStep === 1) {
+            // في التشغيل التلقائي نتخطى محطات الأسئلة والصدقة والهدية (2 و3 و4) حفاظاً على التحدي
+            globalStep = 5;
+            renderCurrentStep();
+        } else {
+            window.advanceAutoplayAfterSeal(activeViewSubj);
+        }
+    };
+
+    window.finishSchoolAutoplaySession = function() {
+        window._isAutoplayMode = false;
+        clearTimeout(window._autoplayTimer);
+        if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        const cAud = document.getElementById('custom-audio');
+        if (cAud) cAud.pause();
+        updateAutoplayButtonUI();
+        updateButtonsUI();
+
+        const contentDiv = document.getElementById('main-content');
+        if (!contentDiv) return;
+
+        if (SCHOOL_YEAR === 1) {
+            contentDiv.innerHTML = `
+                <div class="al3lm-autoplay-finish-card">
+                    <div style="font-size:clamp(3.6rem, 11vmin, 5.5rem); line-height:1;">🎬🌿</div>
+                    <h2 style="color:#065f46; font-size:clamp(1.25rem, 3.4vmin, 1.85rem); font-weight:900; margin:0;">
+                        أَنْتَ الآنَ شَاهَدْتَ كُلَّ مَرْئِيَّاتِ دُرُوسِكَ اليَوْمَ بِهُدُوءٍ!
+                    </h2>
+                    <button type="button" class="al3lm-autoplay-start-points-btn" id="al3lm-restart-after-autoplay-btn">
+                        🚀 زِرُّ البَدْءِ — إِعَادَةُ المُشَاهَدَةِ مِنَ البِدَايَةِ
+                    </button>
+                </div>
+            `;
+            const startBtn = document.getElementById('al3lm-restart-after-autoplay-btn');
+            if (startBtn) {
+                startBtn.onclick = () => {
+                    activeViewSubj = 1;
+                    initApp();
+                };
+            }
+            return;
+        }
+
+        const msg = 'أَنْتَ الآنَ شَاهَدْتَ كُلَّ مُحْتَوَى دُرُوسِكَ اليَوْمَ! إِنْ كُنْتَ تُرِيدُ تَحْصِيلَ النِّقَاطِ اضْغَطْ زِرَّ البَدْءِ.';
+        contentDiv.innerHTML = `
+            <div class="al3lm-autoplay-finish-card">
+                <div style="font-size:clamp(3.6rem, 11vmin, 5.5rem); line-height:1;">🎬🌟</div>
+                <h2 style="color:#065f46; font-size:clamp(1.25rem, 3.4vmin, 1.85rem); font-weight:900; margin:0; line-height:1.55;">
+                    أَنْتَ الآنَ شَاهَدْتَ كُلَّ مُحْتَوَى دُرُوسِكَ اليَوْمَ!
+                </h2>
+                <p style="color:#1e293b; font-size:clamp(1rem, 2.5vmin, 1.25rem); font-weight:800; margin:0; line-height:1.7;">
+                    إِنْ كُنْتَ تُرِيدُ تَحْصِيلَ النِّقَاطِ اضْغَطْ <strong>زِرَّ البَدْءِ</strong> لِتَفْتَحَ الدُّرُوسَ مِنَ البِدَايَةِ وَتَنْتَقِلَ بِهَا دَرْسًا بَعْدَ الآخَرْ.
+                </p>
+                <button type="button" class="al3lm-autoplay-start-points-btn" id="al3lm-start-points-after-autoplay-btn">
+                    🚀 زِرُّ البَدْءِ — تَحْصِيلُ النِّقَاطْ
+                </button>
+            </div>
+        `;
+
+        speakText(msg);
+
+        const startBtn = document.getElementById('al3lm-start-points-after-autoplay-btn');
+        if (startBtn) {
+            startBtn.onclick = () => {
+                playNextChime();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                window._isAutoplayMode = false;
+                updateAutoplayButtonUI();
+                activeViewSubj = 1;
+                if (!isFreeExplore && playWeek === actualWeek) {
+                    playMaxSubj = Math.max(1, actualSubj);
+                }
+                initApp();
+            };
+        }
+    };
+
+    window.toggleSchoolAutoplay = function(forceState) {
+        const nextState = (typeof forceState === 'boolean') ? forceState : !window._isAutoplayMode;
+        window._isAutoplayMode = nextState;
+        clearTimeout(window._autoplayTimer);
+        if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        const cAud = document.getElementById('custom-audio');
+        if (cAud) cAud.pause();
+
+        updateAutoplayButtonUI();
+        updateButtonsUI();
+
+        if (nextState) {
+            // إغلاق شاشة الترحيب إن كانت مفتوحة والبدء فوراً بعرض الختم الحالي تلقائياً
+            const ws = document.getElementById('welcome-screen');
+            if (ws && ws.style.display !== 'none') {
+                ws.style.display = 'none';
+            }
+            openSubject(activeViewSubj || 1);
+        } else {
+            updateNavButtons(true);
+            renderCurrentStep();
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', injectAutoplaySidebarButton);
+    } else {
+        injectAutoplaySidebarButton();
+    }
 })();
 </script>
 

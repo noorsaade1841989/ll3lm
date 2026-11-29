@@ -479,6 +479,7 @@
             z-index: 3;
         }
         .subject-btn.completed .subj-star { display: block; }
+        .subject-btn.completed .subj-battery { display: none !important; }
 
         /* ================= مساحة العمل والبطاقة الزجاجية الأصلية ================= */
         .workspace {
@@ -884,6 +885,17 @@
         .slider-text-box::-webkit-scrollbar-track { background: #ecfdf5; border-radius: 999px; }
         .slider-text-box::-webkit-scrollbar-thumb { background: #10b981; border-radius: 999px; }
 
+        .slide-basmala-banner {
+            text-align: center;
+            font-size: clamp(1.16rem, 2.55vmin, 1.54rem);
+            font-weight: 900;
+            color: #065f46;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.05), rgba(253, 224, 71, 0.24), rgba(16, 185, 129, 0.05));
+            border-bottom: 1.5px dashed rgba(16, 185, 129, 0.42);
+            border-radius: 12px;
+            padding: 6px 14px 8px;
+            margin: 0 auto 12px auto;
+        }
         .slider-text-content {
             flex: 1 1 auto;
             min-width: 0;
@@ -1347,31 +1359,85 @@
         .ed-bar-btn.warn { background: #ef4444; }
 
         #smart-tooltip {
-            position: fixed; z-index: 100000; background: rgba(6, 30, 23, 0.97); color: #f8fafc;
-            padding: 6px 12px; border-radius: 12px; border: 1.5px solid #fde047;
-            pointer-events: none; opacity: 0; transition: opacity 0.15s ease; text-align: center;
-            box-shadow: 0 12px 28px rgba(0,0,0,0.65); max-width: min(370px, 92vw);
+            position: fixed;
+            z-index: 100000;
+            background: rgba(6, 30, 23, 0.97);
+            color: #f8fafc;
+            padding: 7px 13px;
+            border-radius: 12px;
+            border: 1.5px solid #34d399;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.14s ease;
+            text-align: center;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+            max-width: min(370px, 92vw);
+            backdrop-filter: blur(8px);
+            direction: rtl;
         }
         #smart-tooltip.visible { opacity: 1; }
-        #smart-tooltip .tip-title { font-weight: 800; font-size: 0.84rem; color: #fde047; }
-        #smart-tooltip .tip-desc { font-size: 0.74rem; color: #d1fae5; }
+        #smart-tooltip .tip-title { font-weight: 900; font-size: 0.84rem; color: #fde047; }
+        #smart-tooltip .tip-desc { font-size: 0.74rem; color: #d1fae5; margin-top: 2px; }
         #smart-tooltip.seals-list-mode {
-            text-align: right; padding: 10px 14px; border-radius: 16px; border-width: 2px;
+            text-align: right;
+            padding: 10px 14px;
+            border-radius: 16px;
+            border: 1.5px solid #fde047;
+            min-width: min(300px, 88vw);
+            max-width: min(420px, 94vw);
         }
         #smart-tooltip.seals-list-mode .tip-title {
-            text-align: center; padding-bottom: 5px; margin-bottom: 6px;
-            border-bottom: 1px dashed rgba(253, 224, 71, 0.38); font-size: 0.86rem;
+            text-align: center;
+            color: #fde047;
+            font-size: 0.86rem;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed rgba(253, 224, 71, 0.4);
         }
         #smart-tooltip.seals-list-mode .tip-desc {
-            display: flex; flex-direction: column; gap: 3.5px;
-            font-size: 0.76rem; font-weight: 700; color: #ecfdf5; line-height: 1.48;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #f1f5f9;
+            line-height: 1.45;
+            margin-top: 0;
         }
         .tip-seal-line {
-            display: flex; align-items: center; gap: 6px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .tip-seal-ico { flex-shrink: 0; min-width: 20px; text-align: center; color: #fde047; font-weight: 900; }
-        .tip-seal-txt { overflow: hidden; text-overflow: ellipsis; }
+        .tip-seal-ico {
+            flex-shrink: 0;
+            width: 17px;
+            height: 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #34d399;
+        }
+        .tip-seal-ico svg { width: 16px; height: 16px; }
+        .tip-seal-domain {
+            flex-shrink: 0;
+            color: #fde047;
+            font-weight: 900;
+            font-size: 0.73rem;
+        }
+        .tip-seal-txt {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #f8fafc;
+            flex: 1;
+        }
+        .tip-seal-star {
+            flex-shrink: 0;
+            font-size: 0.7rem;
+        }
 
         /* توافق رشيق للهواتف الصغيرة */
         @media (max-width: 680px) {
@@ -1420,7 +1486,7 @@
     <!-- الشريط العلوي الموحد بكبسولتين فقط ضمن التصميم الزمردي الذهبي -->
     <header>
         <!-- ١. الكبسولة اليمنى: تنقل مباشرة إلى index.html دون أي نافذة وسيطة -->
-        <a href="student.html" class="unified-identity-capsule" id="header-year-badge" title="العودة إلى البوابة">
+        <a href="index.html" class="unified-identity-capsule" id="header-year-badge" title="العودة إلى مدرسة العلم">
             <img src="icon-512.png" onerror="this.src='cc.ico'" alt="العلم" class="brand-logo-icon">
             <span class="id-school-part" id="header-logo">مدرسة العلم</span>
             <span class="id-divider"></span>
@@ -1578,9 +1644,6 @@
                 </button>
 
                 <div class="map-settings-drawer" id="map-settings-drawer">
-                    <button type="button" class="setting-glass-btn al3lm-orient-cycle-btn" onclick="cycleAl3lmOrientation()">
-                        📱 الاتجاه: 🔄 تلقائي (حر)
-                    </button>
                     <button type="button" id="tts-toggle" class="setting-glass-btn" onclick="toggleTTS()">
                         <span id="tts-icon-span">🔊</span>
                         <span id="tts-label-span">القارئ: مفعل</span>
@@ -1657,7 +1720,7 @@
         window.STAGE2_CURRICULA = window.STAGE2_CURRICULA || {};
         window._loadedStage2Cycles = window._loadedStage2Cycles || {};
 
-        // محول ذكي يقرأ ملفات window.STAGE2_CURRICULA['Y8_C1'] و ['Y12_C2'] ويحولها فوراً لبنية العرض التفاعلية
+        // محول ذكي مصحح يقرأ ملفات window.STAGE2_CURRICULA['Y8_C1'..'Y14_C2'] دون أسئلة حشو ميكانيكية أو خلط للمشتتات
         function syncStage2CurriculaIntoApp(year, cycleNum) {
             window.curriculumData[year] = window.curriculumData[year] || {};
             const stageKey = `Y${year}_C${cycleNum}`;
@@ -1666,8 +1729,10 @@
 
             const cycleOffset = (Math.max(1, cycleNum) - 1) * WEEKS_PER_CYCLE;
             const yFolder = `assets/y${year}`;
+            const stripDiacs = (str) => String(str || '').replace(/[\u0617-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').trim();
+            const isTFToken = (str) => ['صح', 'صحيح', 'صواب', 'خطأ', 'خطا', 'خاطئ', 'نعم', 'لا', 'كلا'].includes(stripDiacs(str).replace(/[.،!؟]/g, ''));
 
-            // جمع إجابات كل ختم في هذه الدورة لاستخدامها كمشتتات ذكية واقعية في الأسئلة الاختيارية
+            // جمع إجابات كل ختم في الدورة (باستثناء صح/خطأ ونعم/لا) لاستخدامها كمشتتات متجانسة عند الحاجة
             const answersPoolBySubj = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
             rawPack.units.forEach(u => {
                 if (!u || !u.seals) return;
@@ -1676,7 +1741,7 @@
                     if (seal && Array.isArray(seal.questions)) {
                         seal.questions.forEach(qItem => {
                             const ans = String(qItem.answer || '').trim();
-                            if (ans && !answersPoolBySubj[s].includes(ans)) {
+                            if (ans && !isTFToken(ans) && !answersPoolBySubj[s].includes(ans)) {
                                 answersPoolBySubj[s].push(ans);
                             }
                         });
@@ -1684,128 +1749,172 @@
                 }
             });
 
-            const GENERIC_DISTRACTORS = [
-                'التَّسَرُّعُ بِلَا تَثَبُّتٍ وَلَا مِيزَانٍ عِلْمِيٍّ.',
-                'إِهْمَالُ القَاعِدَةِ وَتَرْكُ التَّطْبِيقِ المُتَّزِنِ.',
-                'الِاعْتِمَادُ عَلَى الظَّنِّ دُونَ فَحْصٍ أَوْ دَلِيلٍ.'
-            ];
+            const SEAL_ACTION_TEMPLATES = {
+                1: (t) => `اتْلُ آيَاتِ «${t}» تِلَاوَةً خَاشِعَةً مُتْقَنَةً مَعَ تَدَبُّرِ مَعَانِيهَا وَالعَمَلِ بِهَدْيِهَا.`,
+                2: (t) => `لَخِّصْ بِأُسْلُوبِكَ الفِكْرَةَ الرَّئِيسَةَ فِي دَرْسِ «${t}»، وَطبِّقْ قَاعِدَتَهُ البَيَانِيَّةَ أَوِ الهَنْدَسِيَّةَ فِي كُرَّاسَتِكَ.`,
+                3: (t) => `طَبِّقْ أَحْكَامَ النُّطْقِ وَالتَّنَفُّسِ الصَّوْتِيِّ الَّتِي تَعَلَّمْتَهَا فِي دَرْسِ «${t}» بِصَوْتٍ هَادِئٍ مَوْزُونٍ.`,
+                4: (t) => `حُلَّ مَسْأَلَةً تَطْبِيقِيَّةً جَدِيدَةً عَلَى قَاعِدَةِ «${t}» فِي دَفْتَرِكَ وَتَحَقَّقْ مِنْ صِحَّةِ النَّاتِجِ بِالخُطُوَاتِ.`,
+                5: (t) => `أَدِّ التَّمْرِينَ البَدَنِيَّ المُقَرَّرَ فِي «${t}» بِتَوَازُنٍ وَتَنَفُّسٍ مُنْتَظِمٍ مَعَ مُرَاعَاةِ اسْتِقَامَةِ القَوَامِ.`,
+                6: (t) => `ارْصُدْ فِي بِيئَتِكَ مِثَالًا حَيًّا يُوَضِّحُ ظَاهِرَةَ «${t}» وَسَجِّلْ مُلَاحَظَتَكَ العِلْمِيَّةَ بِدِقَّةٍ.`,
+                7: (t) => `اعْمَلْ بِالخُلُقِ الكَرِيمِ الَّذِي تَعَلَّمْتَهُ فِي قِصَّةِ «${t}» فِي تَعَامُلِكَ اليَوْمِيِّ مَعَ أُسْرَتِكَ وَأَصْدِقَائِكَ.`
+            };
 
             rawPack.units.forEach((u, idx) => {
                 const localUnit = parseInt(u.unit, 10) || (idx + 1);
-                const globalWeek = cycleOffset + localUnit; // 1..28 للدورة الأولى، و 29..56 للدورة الثانية
+                const globalWeek = cycleOffset + localUnit;
                 window.curriculumData[year][globalWeek] = window.curriculumData[year][globalWeek] || {};
 
                 const unitArtImg = `${yFolder}/art/art${localUnit}.jpg`;
                 if (!u.seals) return;
 
                 for (let s = 1; s <= 7; s++) {
-                    // عدم الكتابة فوق الدرس إن كان محولاً مسبقاً أو معدلاً
                     if (window.curriculumData[year][globalWeek][s]?.learn?._fromStage2Pack) continue;
 
                     const seal = u.seals[s] || u.seals[String(s)];
                     if (!seal) continue;
 
-                    const title = String(seal.title || '').trim();
+                    // تنظيف عنوان السورة من أرقام الفصول والآيات مع الحفاظ على التشكيل الكامل
+                    const rawTitle = String(seal.title || '').trim();
+                    const title = (s === 1) ? rawTitle.replace(/\s*\([^)]*\)/g, '').trim() : rawTitle;
                     const rawContent = String(seal.content || '').trim();
                     const paragraphs = rawContent.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
 
-                    const slides = [];
+                    const bodyBlocks = [];
                     const applySteps = [];
 
-                    // ١. إذا كان الختم قرآنياً (يحتوي بسملة أو آيات) نضع شريحة التلاوة أولاً
-                    if (seal.verses) {
-                        const fullQuranSlide = seal.basmala
-                            ? `${seal.basmala}\n${seal.verses}`
-                            : String(seal.verses);
-                        slides.push({ img: unitArtImg, text: fullQuranSlide });
-                    }
-
-                    // ٢. توزيع الفقرات بين شرائح الشرح وخطوات التطبيق العملي
                     paragraphs.forEach(p => {
-                        const isApplyParagraph = /^▪\s*(التَّطْبِيقُ|التَّدْرِيبُ|اكْتُبْ|مُخْتَبَرُ)/.test(p);
+                        const isApplyParagraph = /^▪\s*(التَّطْبِيقُ|التَّدْرِيبُ|اكْتُبْ|مُخْتَبَرُ\s+اليَدَيْنِ)/.test(p);
                         if (isApplyParagraph) {
                             applySteps.push(p.replace(/^▪\s*/, '').trim());
                         } else {
-                            slides.push({ img: unitArtImg, text: p.replace(/^▪\s*/, '').trim() });
+                            bodyBlocks.push(p.replace(/^▪\s*/, '').trim());
                         }
                     });
 
-                    if (slides.length === 0 && rawContent) {
-                        slides.push({ img: unitArtImg, text: rawContent });
-                    }
-                    if (applySteps.length === 0) {
-                        if (seal.verses) {
-                            applySteps.push(`اتْلُ ${title} تِلَاوَةً خَاشِعَةً مُتَقَنَةً مَعَ تَدَبُّرِ مَعَانِيهَا.`);
-                        } else if (paragraphs.length > 0) {
-                            applySteps.push(paragraphs[paragraphs.length - 1].replace(/^▪\s*/, '').trim());
+                    // تجميع نص الدرس المنظم في عرض متصل متكامل مع إدراج التسمية قبل كل درس فيه آيات قرآنية في السلايدات
+                    const BASMALA_LINE = 'بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ';
+                    const startsWithBasmala = (str) => stripDiacs(String(str || '')).replace(/[﴿﴾«»"'\s✦▪•]/g, '').startsWith('بسماللهالرحمنالرحيم');
+                    const isSurahTawbah = /التوبة|براءة/.test(stripDiacs(title));
+                    const slides = [];
+                    if (seal.verses) {
+                        const effectiveBasmala = (!isSurahTawbah && !startsWithBasmala(seal.verses))
+                            ? (seal.basmala || BASMALA_LINE)
+                            : '';
+                        const fullQuranText = effectiveBasmala
+                            ? `${effectiveBasmala}\n${seal.verses}`
+                            : String(seal.verses);
+                        const combinedQuranAndInsight = bodyBlocks.length > 0
+                            ? `${fullQuranText}\n\n✦ البَصِيرَةُ وَالتَّدَبُّرُ:\n${bodyBlocks.join('\n\n')}`
+                            : fullQuranText;
+                        slides.push({ img: unitArtImg, text: combinedQuranAndInsight });
+                    } else if (bodyBlocks.length > 0 || rawContent) {
+                        let slideBodyText = bodyBlocks.length > 0 ? bodyBlocks.join('\n\n') : rawContent;
+                        const hasQuranVersesInSlide = Boolean(seal.basmala) || /﴿[^﴾]+﴾/.test(slideBodyText) || /(قال الله تعالى|قال تعالى|في قوله تعالى|قوله سبحانه)/.test(stripDiacs(slideBodyText));
+                        if (hasQuranVersesInSlide && !isSurahTawbah && !startsWithBasmala(slideBodyText)) {
+                            slideBodyText = `${seal.basmala || BASMALA_LINE}\n\n${slideBodyText}`;
                         }
+                        slides.push({ img: unitArtImg, text: slideBodyText });
                     }
 
-                    // ٣. بناء هدف تمهيدي مكثف للافتة الطور 0
+                    // عدم نسخ نص الدرس حرفياً في التطبيق أبداً، بل صياغة خطوة عملية موجهة
+                    if (applySteps.length === 0) {
+                        const tplFn = SEAL_ACTION_TEMPLATES[s] || SEAL_ACTION_TEMPLATES[2];
+                        applySteps.push(tplFn(title || SUBJ_TITLES[s]));
+                    }
+
+                    // بناء هدف تمهيدي مكثف للافتة الطور 0 دون تكرار العنوان حرفياً
                     let introGoal = '';
                     if (seal.verses && rawContent) {
                         introGoal = rawContent;
-                    } else if (paragraphs.length > 0) {
-                        const firstClean = paragraphs[0].replace(/^▪\s*/, '').trim();
-                        introGoal = firstClean.length > 185 ? (firstClean.slice(0, 182) + '...') : firstClean;
+                    } else if (bodyBlocks.length > 0) {
+                        let firstClean = bodyBlocks[0];
+                        if (title && firstClean.startsWith(title)) {
+                            firstClean = firstClean.slice(title.length).replace(/^[:—\-\s]+/, '').trim();
+                        }
+                        const firstSent = firstClean.split(/(?<=[.؟!؛])\s+/)[0] || firstClean;
+                        introGoal = firstSent.length > 165 ? (firstSent.slice(0, 162) + '...') : firstSent;
                     }
 
-                    // ٤. بناء الأسئلة التفاعلية لهذا الختم
+                    // بناء الأسئلة التفاعلية الذكية (مع احترام الخيارات الجاهزة ومطابقة نوع السؤال)
                     const playQuestions = [];
                     if (Array.isArray(seal.questions)) {
                         seal.questions.forEach(qItem => {
-                            const qStem = String(qItem.question || '').trim();
+                            const qStem = String(qItem.question || qItem.q || '').trim();
                             if (!qStem) return;
-                            const ans = String(qItem.answer || '').trim();
 
-                            if (ans) {
-                                // سؤال له إجابة محددة: نضع الإجابة الصحيحة + ٣ خيارات مشتتة من نفس المادة
-                                const pool = answersPoolBySubj[s].filter(a => a !== ans);
-                                const shuffledPool = [...pool].sort(() => Math.random() - 0.5);
-                                const distractors = shuffledPool.slice(0, 3);
-                                let gIdx = 0;
-                                while (distractors.length < 3) {
-                                    const cand = GENERIC_DISTRACTORS[gIdx++ % GENERIC_DISTRACTORS.length];
-                                    if (cand !== ans && !distractors.includes(cand)) distractors.push(cand);
-                                }
+                            if (Array.isArray(qItem.options) && qItem.options.length >= 2) {
+                                playQuestions.push({
+                                    q: qStem,
+                                    focusWord: qItem.focusWord || '',
+                                    isTrueFalse: Boolean(qItem.isTrueFalse || qItem.options.length === 2),
+                                    options: qItem.options.map(o => ({ text: String(o.text || '').trim(), correct: Boolean(o.correct) }))
+                                });
+                                return;
+                            }
+
+                            const ans = String(qItem.answer || '').trim();
+                            if (!ans) return;
+
+                            const cleanAnsBare = stripDiacs(ans).replace(/[.،!؟]/g, '');
+                            if (['صح', 'صحيح', 'صواب', 'خطأ', 'خطا', 'خاطئ'].includes(cleanAnsBare)) {
+                                const isRight = ['صح', 'صحيح', 'صواب'].includes(cleanAnsBare);
                                 playQuestions.push({
                                     q: qStem,
                                     focusWord: '',
+                                    isTrueFalse: true,
                                     options: [
-                                        { text: ans, correct: true },
-                                        ...distractors.slice(0, 3).map(d => ({ text: d, correct: false }))
+                                        { text: 'صَحٌّ', correct: isRight },
+                                        { text: 'خَطَأٌ', correct: !isRight }
+                                    ]
+                                });
+                            } else if (['نعم', 'لا', 'كلا'].includes(cleanAnsBare)) {
+                                const isYes = (cleanAnsBare === 'نعم');
+                                playQuestions.push({
+                                    q: qStem,
+                                    focusWord: '',
+                                    isTrueFalse: true,
+                                    options: [
+                                        { text: 'نَعَمْ', correct: isYes },
+                                        { text: 'لَا', correct: !isYes }
                                     ]
                                 });
                             } else {
-                                // سؤال تأملي مفتوح (answer: ""): نحوله لسؤال تفكير قيمي هادف
+                                const hasDigits = /[\d٠-٩]/.test(ans);
+                                const ansLen = stripDiacs(ans).length;
+                                const pool = answersPoolBySubj[s]
+                                    .filter(a => a !== ans && stripDiacs(a) !== stripDiacs(ans))
+                                    .sort((a, b) => {
+                                        const dA = (/[\d٠-٩]/.test(a) === hasDigits) ? 0 : 50;
+                                        const dB = (/[\d٠-٩]/.test(b) === hasDigits) ? 0 : 50;
+                                        return (dA + Math.abs(stripDiacs(a).length - ansLen)) - (dB + Math.abs(stripDiacs(b).length - ansLen));
+                                    });
+                                const distractors = pool.slice(0, 6).sort(() => Math.random() - 0.5).slice(0, 3);
                                 playQuestions.push({
                                     q: qStem,
                                     focusWord: '',
+                                    isTrueFalse: false,
                                     options: [
-                                        { text: `أُعْمِلُ عَقْلِي وَأَخْتَارُ مَا يُوَافِقُ الحَقَّ وَالحِكْمَةَ فِي «${title}».`, correct: true },
-                                        { text: 'أَتَسَرَّعُ بِلَا تَفْكِيرٍ وَلَا أَنْظُرُ فِي عَاقِبَةِ الفِعْلِ.', correct: false },
-                                        { text: 'أُقَلِّدُ الخَطَأَ وَلَا أَسْتَعْمِلُ مِيزَانَ العَقْلِ.', correct: false },
-                                        { text: 'أَتْرُكُ السُّؤَالَ وَأُهْمِلُ العَمَلَ بِمَا تَعَلَّمْتُهُ.', correct: false }
+                                        { text: ans, correct: true },
+                                        ...distractors.map(d => ({ text: d, correct: false }))
                                     ]
                                 });
                             }
                         });
                     }
 
-                    // إذا كانت مصفوفة الأسئلة فارغة (مثل السور والقصص)، نولد سؤال فهم مباشر من الدرس
+                    // توليد أسئلة فهم أصيلة للسور والقصص إن خلت مصفوفة الأسئلة في دورات لاحقة (12-14)
                     if (playQuestions.length === 0) {
                         if (seal.verses && rawContent) {
                             const otherSuraGoals = rawPack.units
                                 .map(un => un?.seals?.[1]?.content || un?.seals?.['1']?.content)
                                 .filter(c => c && c !== rawContent);
                             const dists = [...otherSuraGoals].sort(() => Math.random() - 0.5).slice(0, 3);
-                            while (dists.length < 3) dists.push(GENERIC_DISTRACTORS[dists.length]);
                             playQuestions.push({
-                                q: `مَا الهَدْيُ العَمَلِيُّ الَّذِي تُرَسِّخُهُ «${title}»؟`,
+                                q: `مَا الهَدْيُ العَمَلِيُّ الَّذِي تُرَسِّخُهُ آيَاتُ «${title}»؟`,
                                 focusWord: '',
                                 options: [
                                     { text: rawContent, correct: true },
-                                    ...dists.slice(0, 3).map(d => ({ text: d, correct: false }))
+                                    ...dists.map(d => ({ text: d, correct: false }))
                                 ]
                             });
                         } else if (paragraphs[0] && paragraphs[0].includes('خُلَاصَةُ الحِكْمَةِ:')) {
@@ -1816,16 +1925,29 @@
                                 .map(w => w.replace(/^▪\s*خُلَاصَةُ الحِكْمَةِ:\s*/, '').trim())
                                 .filter(w => w && w !== wisdom);
                             const dists = [...otherWisdoms].sort(() => Math.random() - 0.5).slice(0, 3);
-                            while (dists.length < 3) dists.push(GENERIC_DISTRACTORS[dists.length]);
                             playQuestions.push({
-                                q: `مَا خُلَاصَةُ الحِكْمَةِ فِي قِصَّةِ «${title}»؟`,
+                                q: `مَا خُلَاصَةُ الحِكْمَةِ العَمَلِيَّةِ فِي قِصَّةِ «${title}»؟`,
                                 focusWord: '',
                                 options: [
                                     { text: wisdom, correct: true },
-                                    ...dists.slice(0, 3).map(d => ({ text: d, correct: false }))
+                                    ...dists.map(d => ({ text: d, correct: false }))
                                 ]
                             });
                         }
+                    }
+
+                    // ربط نوع المختبر التفاعلي المناسب بالختم والوحدة
+                    let labCfg = null;
+                    if (s === 3) {
+                        labCfg = { type: 'sound_wave', unit: localUnit };
+                    } else if (s === 4) {
+                        if (/كُسُور|كَسْر|نِسْب|عَشْرِي/.test(title)) labCfg = { type: 'fractions', num: 3, den: 8 };
+                        else if (/مَنَازِل|أَعْدَاد|خَانَات|ثُنَائِي/.test(title)) labCfg = { type: 'place_value', seed: localUnit };
+                        else labCfg = { type: 'pythagoras', a: 3, b: 4 };
+                    } else if (s === 5) {
+                        labCfg = { type: 'avatar_trainer', pose: (localUnit - 1) % 4 };
+                    } else if (s === 6) {
+                        labCfg = { type: 'optics_lens', unit: localUnit, title: title };
                     }
 
                     window.curriculumData[year][globalWeek][s] = {
@@ -1834,6 +1956,7 @@
                             introTitle: title,
                             introGoal: introGoal,
                             coverImg: unitArtImg,
+                            labData: labCfg,
                             slides: slides
                         },
                         play: {
@@ -1854,118 +1977,67 @@
 
             syncStage2CurriculaIntoApp(year, safeCycle);
 
-            const hasCycleLoaded = () => {
-                const startW = (safeCycle - 1) * WEEKS_PER_CYCLE + 1;
-                return Boolean(window.curriculumData?.[year]?.[startW] && Object.keys(window.curriculumData[year][startW]).length > 0);
-            };
-
-            if (window._loadedStage2Cycles[cacheKey] && hasCycleLoaded()) {
+            if (window._loadedStage2Cycles[cacheKey]) {
                 if (typeof onComplete === 'function') onComplete();
                 return;
             }
 
-            const candidates = [
-                `curriculums/curriculum-y${year}-c${safeCycle}.js`,
-                `curriculums/curriculum_y${year}_c${safeCycle}.js`,
+            const candidatePaths = [
                 `curriculum-y${year}-c${safeCycle}.js`,
-                `curriculums/curriculum-y${year}.js`,
-                `curriculum-y${year}.js`
+                `curriculums/curriculum-y${year}-c${safeCycle}.js`
             ];
-            const jsonCandidates = [
-                `curriculums/curriculum-y${year}-c${safeCycle}.json`,
-                `curriculums/curriculum-y${year}.json`
-            ];
-
-            async function tryFetchStage2Fallback(list, idx) {
-                if (idx >= list.length) {
-                    window._loadedStage2Cycles[cacheKey] = true;
-                    if (typeof onComplete === 'function') onComplete();
-                    return;
-                }
-                try {
-                    const r = await fetch(list[idx], { cache: 'no-cache' });
-                    if (!r.ok) throw new Error('HTTP');
-                    const txt = (await r.text()).trim();
-                    if (!txt || txt.startsWith('<!DOCTYPE') || txt.startsWith('<html')) throw new Error('HTML');
-                    if (txt.startsWith('{')) {
-                        const j = JSON.parse(txt);
-                        window.STAGE2_CURRICULA = window.STAGE2_CURRICULA || {};
-                        if (Array.isArray(j.units)) {
-                            window.STAGE2_CURRICULA[`Y${year}_C${safeCycle}`] = j;
-                        } else if (j[`Y${year}_C${safeCycle}`]) {
-                            Object.assign(window.STAGE2_CURRICULA, j);
-                        } else {
-                            window.curriculumData[year] = Object.assign(window.curriculumData[year] || {}, j[year] || j);
-                        }
-                    } else {
-                        const fn = new Function(
-                            txt +
-                            '\n;if(typeof STAGE2_CURRICULA!=="undefined"){window.STAGE2_CURRICULA=Object.assign(window.STAGE2_CURRICULA||{},STAGE2_CURRICULA);}' +
-                            '\n;if(typeof curriculumData!=="undefined"){window.curriculumData=Object.assign(window.curriculumData||{},curriculumData);}'
-                        );
-                        fn();
-                    }
-                    syncStage2CurriculaIntoApp(year, safeCycle);
-                    if (hasCycleLoaded()) {
-                        window._loadedStage2Cycles[cacheKey] = true;
-                        if (typeof onComplete === 'function') onComplete();
-                        return;
-                    }
-                } catch (_) {}
-                tryFetchStage2Fallback(list, idx + 1);
+            const existing = document.querySelector(`script[data-cycle-key="${cacheKey}"]`);
+            if (existing && window.STAGE2_CURRICULA && window.STAGE2_CURRICULA[`Y${year}_C${safeCycle}`]) {
+                syncStage2CurriculaIntoApp(year, safeCycle);
+                window._loadedStage2Cycles[cacheKey] = true;
+                if (typeof onComplete === 'function') onComplete();
+                return;
             }
 
-            function tryLoadCandidate(idx) {
-                if (hasCycleLoaded()) {
+            let pathIdx = 0;
+            function tryNextPath() {
+                if (window.STAGE2_CURRICULA && window.STAGE2_CURRICULA[`Y${year}_C${safeCycle}`]) {
+                    syncStage2CurriculaIntoApp(year, safeCycle);
                     window._loadedStage2Cycles[cacheKey] = true;
                     if (typeof onComplete === 'function') onComplete();
                     return;
                 }
-                if (idx >= candidates.length) {
-                    tryFetchStage2Fallback([...candidates, ...jsonCandidates], 0);
+                if (pathIdx >= candidatePaths.length) {
+                    window._loadedStage2Cycles[cacheKey] = true;
+                    if (typeof onComplete === 'function') onComplete();
                     return;
                 }
                 const s = document.createElement('script');
-                s.src = candidates[idx];
+                s.src = candidatePaths[pathIdx++];
                 s.async = false;
                 s.dataset.cycleKey = cacheKey;
                 s.onload = () => {
-                    try {
-                        if (typeof STAGE2_CURRICULA !== 'undefined') Object.assign(window.STAGE2_CURRICULA, STAGE2_CURRICULA);
-                        if (typeof curriculumData !== 'undefined') Object.assign(window.curriculumData, curriculumData);
-                    } catch (_) {}
                     syncStage2CurriculaIntoApp(year, safeCycle);
-                    if (hasCycleLoaded()) {
-                        window._loadedStage2Cycles[cacheKey] = true;
-                        if (typeof onComplete === 'function') onComplete();
-                    } else {
-                        tryLoadCandidate(idx + 1);
-                    }
+                    window._loadedStage2Cycles[cacheKey] = true;
+                    if (typeof onComplete === 'function') onComplete();
                 };
                 s.onerror = () => {
-                    tryLoadCandidate(idx + 1);
+                    s.remove();
+                    tryNextPath();
                 };
                 document.head.appendChild(s);
             }
-
-            tryLoadCandidate(0);
+            tryNextPath();
         }
 
-        (function initStage2InitialCurriculumLoader() {
+        (function() {
             let blocked = [];
             try { blocked = JSON.parse(localStorage.getItem('blocked_schools_list') || '[]'); } catch (e) {}
             const rawBranch = urlParams.get('school') || localStorage.getItem('selected_school_branch') || 'main';
             const activeBranch = blocked.includes(rawBranch) ? 'main' : rawBranch;
             window._isPrivateSchoolTemplateMode = (activeBranch !== 'main');
 
-            // تحميل فوري للدورة الأولى وملف السنة بدون document.write ويشمل المدارس الخاصة والعامة معاً
-            loadCycleScriptIfNeeded(RAW_YEAR, 1, function() {
-                if (typeof loadCustomCurriculumEdits === 'function') loadCustomCurriculumEdits();
-                if (typeof updateHeaderScoreUI === 'function') updateHeaderScoreUI();
-                if (document.getElementById('welcome-screen') && document.getElementById('welcome-screen').style.display === 'none') {
-                    if (typeof initApp === 'function') initApp();
-                }
-            });
+            if (activeBranch === 'main') {
+                document.write('<script src="curriculum-y' + RAW_YEAR + '-c1.js" data-cycle-key="' + RAW_YEAR + '_c1"><\/script>');
+                document.write('<script src="curriculums/curriculum-y' + RAW_YEAR + '-c1.js"><\/script>');
+            } else {
+                document.write('<script src="curriculum-master.js"><\/script>');
+            }
         })();
     </script>
     <script>
@@ -2086,20 +2158,27 @@
             } catch (e) {}
         }
 
-        // ================= القارئ الآلي الهادئ والسليم (بدون حدة صوت أو حذف حركات) =================
-        let isTTSActive = localStorage.getItem('tts_enabled_state') === 'true';
-        window._questionReadCompleted = false;
+        // ================= القارئ الآلي العربي الفصيح والمحكم لمرحلة عبد =================
+        // في مرحلة عبد: القارئ متوقف افتراضياً إلا إذا فعّله المتعلم ('true')، وعند تفعيله يقرأ المدخل ومتن الدرس فقط ويتوقف قبل الأسئلة
+        if (localStorage.getItem('tts_enabled_state') === null) {
+            try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+        }
+        let isTTSActive = (function() {
+            try { return localStorage.getItem('tts_enabled_state') === 'true'; } catch (_) { return false; }
+        })();
+        window._questionReadCompleted = true;
         window._isSpeakingMainQuestion = false;
         let _ttsSessionCounter = 0;
         let _questionGuardTimer = null;
+        let _ttsKeepAliveInterval = null;
 
         const ARABIC_LETTER_NAMES = {
-            'أ': 'الأَلِف', 'ا': 'الأَلِف', 'ب': 'البَاء', 'ت': 'التَّاء', 'ث': 'الثَّاء',
-            'ج': 'الجِيم', 'ح': 'الحَاء', 'خ': 'الخَاء', 'د': 'الدَّال', 'ذ': 'الذَّال',
-            'ر': 'الرَّاء', 'ز': 'الزَّاي', 'س': 'السِّين', 'ش': 'الشِّين', 'ص': 'الصَّاد',
-            'ض': 'الضَّاد', 'ط': 'الطَّاء', 'ظ': 'الظَّاء', 'ع': 'العَيْن', 'غ': 'الغَيْن',
-            'ف': 'الفَاء', 'ق': 'القَاف', 'ك': 'الكَاف', 'ل': 'اللَّام', 'م': 'المِيم',
-            'ن': 'النُّون', 'ه': 'الهَاء', 'هـ': 'الهَاء', 'و': 'الوَاو', 'ي': 'اليَاء'
+            'أ': 'الأَلِفُ', 'ا': 'الأَلِفُ', 'ب': 'البَاءُ', 'ت': 'التَّاءُ', 'ث': 'الثَّاءُ',
+            'ج': 'الجِيمُ', 'ح': 'الحَاءُ', 'خ': 'الخَاءُ', 'د': 'الدَّالُ', 'ذ': 'الذَّالُ',
+            'ر': 'الرَّاءُ', 'ز': 'الزَّايُ', 'س': 'السِّينُ', 'ش': 'الشِّينُ', 'ص': 'الصَّادُ',
+            'ض': 'الضَّادُ', 'ط': 'الطَّاءُ', 'ظ': 'الظَّاءُ', 'ع': 'العَيْنُ', 'غ': 'الغَيْنُ',
+            'ف': 'الفَاءُ', 'ق': 'القَافُ', 'ك': 'الكَافُ', 'ل': 'اللَّامُ', 'م': 'المِيمُ',
+            'ن': 'النُّونُ', 'ه': 'الهَاءُ', 'هـ': 'الهَاءُ', 'و': 'الوَاوُ', 'ي': 'اليَاءُ'
         };
 
         function updateTTSButtonUI() {
@@ -2114,48 +2193,99 @@
         function stopAllSpeech() {
             _ttsSessionCounter++;
             clearTimeout(_questionGuardTimer);
+            if (_ttsKeepAliveInterval) {
+                clearInterval(_ttsKeepAliveInterval);
+                _ttsKeepAliveInterval = null;
+            }
             if ('speechSynthesis' in window) {
                 try { window.speechSynthesis.cancel(); } catch (e) {}
             }
             const ca = document.getElementById('custom-audio');
-            if (ca) ca.pause();
+            if (ca) {
+                try { ca.pause(); ca.currentTime = 0; } catch (e) {}
+            }
             window._isSpeakingMainQuestion = false;
             window._questionReadCompleted = true;
         }
 
         function toggleTTS() {
             isTTSActive = !isTTSActive;
-            localStorage.setItem('tts_enabled_state', isTTSActive ? 'true' : 'false');
-            if (!isTTSActive) stopAllSpeech();
+            try { localStorage.setItem('tts_enabled_state', isTTSActive ? 'true' : 'false'); } catch (_) {}
+            if (!isTTSActive) {
+                stopAllSpeech();
+            } else if (typeof globalStep !== 'undefined' && (globalStep === 0 || globalStep === 1)) {
+                // إذا فعّل الطالب القارئ وهو داخل المدخل أو الدرس، يقرأ النص الحالي فوراً
+                const txtEl = document.querySelector('.slider-text-content') || document.querySelector('.intro-info-banner');
+                if (txtEl) speakText(txtEl.innerText, null, null, { forceSpeak: true });
+            }
             updateTTSButtonUI();
         }
 
-        // معالجة نظيفة تحافظ على التشكيل الأصلي وتضيف وقفات تنفس طبيعية تمنع حدة النطق
+        // معالجة صوتية عربية دقيقة ١٠٠٪: لا تحذف أي حركة إعرابية أو بنية صرفية، وتعالج الرموز القرآنية والرياضية والاختصارات
         function preprocessTTS(text) {
             if (!text) return '';
             let clean = String(text).replace(/<[^>]*>/g, ' ');
-            clean = clean.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, ' ');
-            clean = clean.replace(/([\u064B-\u0650])\u0651/g, '\u0651$1');
-            clean = clean.replace(/۝[٠-٩\d]+/g, ' ، ');
-            clean = clean.replace(/[—–•|]+/g, ' ، ');
-            clean = clean.replace(/[﴿﴾«»"']/g, ' ');
-            clean = clean.replace(/\(\s*ع[\u064B-\u0652]*\s*\)/g, ' عَلَيْهِ السَّلَامُ ');
-            clean = clean.replace(/\+/g, ' زَائِد ').replace(/×/g, ' ضَرْب ').replace(/÷/g, ' قِسْمَة ').replace(/=/g, ' يُسَاوِي ').replace(/←|⟵/g, ' يُعْطِي ');
-            clean = clean.replace(/²/g, ' تَرْبِيع ');
-            clean = clean.replace(/(\d|[٠-٩])\s*-\s*(\d|[٠-٩])/g, '$1 نَاقِص $2');
-            clean = clean.replace(/\bسم\b/g, ' سَنْتِيمِتْر ').replace(/\bملم\b/g, ' مِلِّيمِتْر ');
 
+            // ١. إزالة الإيموجي والزخارف غير المنطوقة
+            clean = clean.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}✦▪•◦◈═─]+/gu, ' ');
+
+            // ٢. توحيد ترتيب الشدة والحركة (الشدة قبل الحركة دائماً لمنع تلعثم المحركات الصوتية)
+            clean = clean.replace(/([\u064B-\u0650\u0670])\u0651/g, '\u0651$1');
+            // تحويل الألف الخنجرية في الكلمات القرآنية المرسومة مثل الرَّحْمَـٰنِ إلى نطق سليم دون كسر الكلمة
+            clean = clean.replace(/ـٰ/g, 'ا').replace(/ـ/g, '');
+
+            // ٣. كتم أرقام الآيات القرآنية ۝١ أو ﴿١﴾ أو (١١١: ١-٥) مع وضع وقفة تنفس لطيفة مكانها
+            clean = clean.replace(/۝[٠-٩\d]+/g, ' ، ');
+            clean = clean.replace(/﴿\s*[٠-٩\d]+\s*﴾/g, ' ، ');
+            clean = clean.replace(/\(\s*[٠-٩\d]+\s*:\s*[٠-٩\d]+\s*[–\-]\s*[٠-٩\d]+[^)]*\)/g, ' ');
+            clean = clean.replace(/\(\s*[٠-٩\d]+\s*:\s*[٠-٩\d]+\s+مَعَ[^)]*\)/g, ' ');
+
+            // ٤. تحويل رموز التصلية والترضي قبل إزالة الأقواس!
+            clean = clean.replace(/\(\s*ع[\u064B-\u0652ـ]*\s*\)/g, ' عَلَيْهِ السَّلَامُ ');
+            clean = clean.replace(/\(\s*(?:ص[\u064B-\u0652ـ]*|صلعم)\s*\)/g, ' صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ ');
+            clean = clean.replace(/ﷺ/g, ' صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ ');
+            clean = clean.replace(/ﷻ/g, ' جَلَّ جَلَالُهُ ');
+
+            // ٥. إزالة الحواشي الإدارية والزمنية بين الأقواس (مثل: ٥ دقائق يومياً / القسم الأول / مختبر النار) كي لا تشوش سياق الجملة
+            clean = clean.replace(/\(\s*[٠-٩\d]+\s*دَقَائِقَ[^)]*\)/g, ' ');
+            clean = clean.replace(/\(\s*(?:القِسْمُ|مُخْتَبَرِ|طَاوِلَةِ|عَدَسَةِ|مَرْسَمِ)[^)]*\)/g, ' ');
+
+            // ٦. نطق الحرف المنفرد أو حَرْفُ (أ) باسمه العربي الكامل قبل إزالة الأقواس
             let trimmedRaw = clean.trim();
             if (ARABIC_LETTER_NAMES[trimmedRaw]) return ARABIC_LETTER_NAMES[trimmedRaw];
-
-            clean = clean.replace(/حَرْف([\u064B-\u0652]*)\s*\(\s*([أاإآبتثجحخدذرزسشصضطظعغفقكلمنهويـ]+)\s*\)/g, (_, hrk, ltr) => {
+            clean = clean.replace(/حَرْف([\u064B-\u0652]*)\s*\(\s*([أاإآبتثجحخدذرزسشصضطظعغفقكلمنهوي]+)\s*\)/g, (_, hrk, ltr) => {
                 return `حَرْف${hrk} ${ARABIC_LETTER_NAMES[ltr] || ltr}`;
             });
-            clean = clean.replace(/[()\[\]{}]/g, ' ');
-            return clean.replace(/\s+/g, ' ').trim();
+
+            // ٧. معالجة الرموز والمعادلات الرياضية والعلمية بدقة سياقية
+            clean = clean.replace(/(\d|[٠-٩])\s*:\s*(\d|[٠-٩])/g, '$1 إِلَى $2');
+            clean = clean.replace(/(\d|[٠-٩])\s*,\s*(\d|[٠-٩])/g, '$1 فَاصِلَة $2');
+            clean = clean.replace(/(^|[\s(\[=:])-\s*(\d+|[٠-٩]+)/g, '$1 سَالِبُ $2');
+            clean = clean.replace(/(\d|[٠-٩])\s*-\s*(\d|[٠-٩])/g, '$1 نَاقِصُ $2');
+            clean = clean.replace(/\+/g, ' زَائِدُ ')
+                         .replace(/×/g, ' ضَرْبُ ')
+                         .replace(/÷/g, ' قِسْمَةُ ')
+                         .replace(/=/g, ' يُسَاوِي ')
+                         .replace(/%|٪/g, ' بِالمِئَةِ ')
+                         .replace(/←|⟵|→/g, ' يُعْطِي ')
+                         .replace(/²/g, ' تَرْبِيعٌ ')
+                         .replace(/³/g, ' تَكْعِيبٌ ');
+
+            // ٨. وحدات القياس والمختصرات العلمية (تعمل في الحدود العربية بدقة دون \b الإنجليزية القاصرة!)
+            clean = clean.replace(/(^|[\s(،؛:])سم(?=[\s).،؛:؟!]|$)/g, '$1سَنْتِيمِتْرٍ');
+            clean = clean.replace(/(^|[\s(،؛:])ملم(?=[\s).،؛:؟!]|$)/g, '$1مِلِّيمِتْرٍ');
+            clean = clean.replace(/(^|[\s(،؛:])كغ(?=[\s).،؛:؟!]|$)/g, '$1كِيلُوغْرَامٍ');
+            clean = clean.replace(/(^|[\s(،؛:])كلم(?=[\s).،؛:؟!]|$)/g, '$1كِيلُومِتْرٍ');
+            clean = clean.replace(/\bDNA\b/gi, ' الحَمْضُ النَّوَوِيُّ ');
+
+            // ٩. تنظيف علامات التنصيص والأقواس المتبقية وتحويل الفواصل الطويلة إلى وقفات تنفس هادئة
+            clean = clean.replace(/[—–|]+/g, ' ، ');
+            clean = clean.replace(/[﴿﴾«»"'()\[\]{}]/g, ' ');
+            clean = clean.replace(/\s*\n+\s*/g, ' ، ');
+            clean = clean.replace(/\.{2,}/g, ' ، ');
+            return clean.replace(/^[،؛:\s]+/, '').replace(/\s+/g, ' ').trim();
         }
 
-        // تفضيل الأصوات العربية الطبيعية الهادئة وتجهيزها فور تحميل المتصفح
         function selectBestArabicVoice(utterance) {
             if (!('speechSynthesis' in window)) return;
             const voices = window.speechSynthesis.getVoices() || [];
@@ -2165,12 +2295,13 @@
             if (!arVoices.length) return;
 
             const preferredPatterns = [
-                /hamed.*natural|naayf.*natural|shakir.*natural/i,
-                /zariyah.*natural|salma.*natural/i,
+                /hamed.*natural|naayf.*natural|shakir.*natural|bassel.*natural/i,
+                /zariyah.*natural|salma.*natural|amany.*natural/i,
+                /microsoft.*online.*natural/i,
                 /natural/i,
                 /hamed|naayf|shakir|maged|tarik|zariyah|salma/i,
-                /online/i,
-                /google/i
+                /google.*عرب|google.*arabic/i,
+                /online/i
             ];
 
             let preferredVoice = null;
@@ -2182,20 +2313,47 @@
             preferredVoice = preferredVoice || arVoices[0];
             if (preferredVoice) {
                 utterance.voice = preferredVoice;
-                if (preferredVoice.lang) utterance.lang = preferredVoice.lang;
+                utterance.lang = preferredVoice.lang || 'ar-SA';
             }
         }
 
         if ('speechSynthesis' in window) {
-            window.speechSynthesis.getVoices();
+            try { window.speechSynthesis.getVoices(); } catch (_) {}
             if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
                 window.speechSynthesis.onvoiceschanged = () => {
-                    window.speechSynthesis.getVoices();
+                    try { window.speechSynthesis.getVoices(); } catch (_) {}
                 };
             }
         }
 
-        function speakText(text, onEndCallback, customAudioSrc = null) {
+        // تقسيم ذكي للنص إلى جمل ومقاطع دون ١٦٠ حرفاً لئلا ينقطع محرك المتصفح في الفقرات الطويلة أو الآيات المتتالية
+        function splitTextIntoSmoothChunks(processedText) {
+            const rawSentences = processedText
+                .split(/(?<=[.؟!؛\n])\s+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            const finalChunks = [];
+            for (const sent of rawSentences) {
+                if (sent.length <= 165) {
+                    finalChunks.push(sent);
+                } else {
+                    const subParts = sent.split(/(?<=،)\s+/).map(p => p.trim()).filter(Boolean);
+                    let acc = '';
+                    for (const sp of subParts) {
+                        if ((acc + ' ' + sp).trim().length <= 165) {
+                            acc = (acc ? acc + ' ' : '') + sp;
+                        } else {
+                            if (acc) finalChunks.push(acc);
+                            acc = sp;
+                        }
+                    }
+                    if (acc) finalChunks.push(acc);
+                }
+            }
+            return finalChunks;
+        }
+
+        function speakText(text, onEndCallback, customAudioSrc = null, opts = {}) {
             stopAllSpeech();
             const mySession = _ttsSessionCounter;
             let isDone = false;
@@ -2204,138 +2362,112 @@
                 if (isDone || mySession !== _ttsSessionCounter) return;
                 isDone = true;
                 clearTimeout(_questionGuardTimer);
+                if (_ttsKeepAliveInterval) {
+                    clearInterval(_ttsKeepAliveInterval);
+                    _ttsKeepAliveInterval = null;
+                }
                 window._isSpeakingMainQuestion = false;
                 window._questionReadCompleted = true;
                 if (onEndCallback) onEndCallback();
             };
 
             if (typeof isSecretEditMode !== 'undefined' && isSecretEditMode) {
-                setTimeout(finish, 200);
+                setTimeout(finish, 120);
+                return;
+            }
+
+            // قاعدة مرحلة عبد الصارمة: القارئ الآلي يقرأ المدخل (0) ومتن الدرس (1) فقط، ويتوقف كلياً قبل الأسئلة (2) والتطبيق (3) والامتحانات
+            // إلا إذا ضغط الطالب بنفسه زر استماع يدوي صريح (opts.forceSpeak === true) كزر صوت المعلم المحاور أو زر السماعة
+            const isAutoBlockedOutsideLesson = !opts.forceSpeak && (
+                (typeof isCycleExamActive !== 'undefined' && isCycleExamActive) ||
+                (typeof globalStep !== 'undefined' && globalStep >= 2)
+            );
+            if (isAutoBlockedOutsideLesson) {
+                setTimeout(finish, 80);
                 return;
             }
 
             let processedText = preprocessTTS(text);
             if (!processedText) {
-                setTimeout(finish, 300);
+                setTimeout(finish, 120);
                 return;
             }
 
-            // زمن قراءة طبيعي احتياطي يمنع القفز السريع بين الشرائح عند توقف الصوت أو في المتصفحات الصامتة
-            const minReadTimeMs = Math.min(15000, Math.max(3600, processedText.length * 52));
-
-            if (!isTTSActive) {
-                _questionGuardTimer = setTimeout(finish, minReadTimeMs);
+            // عند إيقاف القارئ الآلي من الإعدادات: ننهي فوراً بلا انتظار وهمي يعطل أزرار التنقل!
+            if (!isTTSActive && !opts.forceSpeak) {
+                setTimeout(finish, 120);
                 return;
             }
 
             window._questionReadCompleted = false;
             window._isSpeakingMainQuestion = true;
-            const startedAt = Date.now();
 
             if (customAudioSrc) {
                 let audioObj = document.getElementById('custom-audio');
-                audioObj.src = customAudioSrc;
-                audioObj.onended = finish;
-                audioObj.onerror = finish;
-                let playPromise = audioObj.play();
-                if (playPromise !== undefined) playPromise.catch(() => finish());
-                _questionGuardTimer = setTimeout(finish, Math.max(processedText.length * 140, 8000));
-                return;
+                if (audioObj) {
+                    audioObj.src = customAudioSrc;
+                    audioObj.onended = finish;
+                    audioObj.onerror = finish;
+                    let playPromise = audioObj.play();
+                    if (playPromise !== undefined) playPromise.catch(() => finish());
+                    _questionGuardTimer = setTimeout(finish, Math.max(processedText.length * 140, 12000));
+                    return;
+                }
             }
 
             if (!('speechSynthesis' in window)) {
-                _questionGuardTimer = setTimeout(finish, minReadTimeMs);
+                setTimeout(finish, 200);
                 return;
             }
 
-            // تقسيم النص إلى جمل قصيرة متزنة لمنع انقطاع الصوت أو ارتفاع حدته في الفقرات الطويلة
-            const chunks = processedText
-                .split(/(?<=[.؟!؛])\s+/)
-                .map(c => c.trim())
-                .filter(Boolean);
-
+            const chunks = splitTextIntoSmoothChunks(processedText);
             if (!chunks.length) {
-                setTimeout(finish, 300);
+                setTimeout(finish, 150);
                 return;
             }
+
+            // نبض خفيف كل ١٠ ثوانٍ يمنع متصفح كروم من تجميد speechSynthesis في النصوص الطويلة
+            _ttsKeepAliveInterval = setInterval(() => {
+                if ('speechSynthesis' in window && window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                    try { window.speechSynthesis.resume(); } catch (_) {}
+                }
+            }, 10000);
 
             let idx = 0;
             const speakNextChunk = () => {
                 if (isDone || mySession !== _ttsSessionCounter) return;
                 if (idx >= chunks.length) {
-                    const elapsed = Date.now() - startedAt;
-                    if (elapsed < 1000 && processedText.length > 25) {
-                        _questionGuardTimer = setTimeout(finish, minReadTimeMs);
-                    } else {
-                        finish();
-                    }
+                    finish();
                     return;
                 }
 
                 const u = new SpeechSynthesisUtterance(chunks[idx++]);
                 u.lang = 'ar-SA';
-                u.rate = 0.88;  // سرعة هادئة وواضحة
-                u.pitch = 0.94; // تخفيض حدة الطبقة ليصبح الصوت دافئاً ومريحاً للأذن
+                u.rate = 0.91;
+                u.pitch = 0.96;
                 selectBestArabicVoice(u);
 
                 u.onend = () => {
                     if (mySession !== _ttsSessionCounter) return;
-                    if (idx < chunks.length) setTimeout(speakNextChunk, 120);
-                    else speakNextChunk();
+                    if (idx < chunks.length) setTimeout(speakNextChunk, 95);
+                    else finish();
                 };
                 u.onerror = () => {
                     if (mySession !== _ttsSessionCounter) return;
-                    if (idx < chunks.length) setTimeout(speakNextChunk, 180);
-                    else _questionGuardTimer = setTimeout(finish, minReadTimeMs);
+                    if (idx < chunks.length) setTimeout(speakNextChunk, 120);
+                    else finish();
                 };
 
-                window.speechSynthesis.speak(u);
+                try {
+                    window.speechSynthesis.speak(u);
+                } catch (_) {
+                    finish();
+                }
             };
 
-            _questionGuardTimer = setTimeout(finish, Math.max((processedText.length * 135) + 4000, 9000));
+            _questionGuardTimer = setTimeout(finish, Math.max((processedText.length * 145) + 6000, 14000));
             speakNextChunk();
         }
-
-        (function enableOptionHoverTTS() {
-            let hoverTimer = null;
-            let lastHoveredBtn = null;
-
-            document.addEventListener('mouseover', function(e) {
-                if (!isTTSActive || (typeof isSecretEditMode !== 'undefined' && isSecretEditMode)) return;
-                if (!window._questionReadCompleted || window._isSpeakingMainQuestion || ('speechSynthesis' in window && window.speechSynthesis.speaking)) return;
-
-                const optBtn = e.target.closest('.quiz-opt-btn');
-                if (!optBtn) { lastHoveredBtn = null; clearTimeout(hoverTimer); return; }
-                if (optBtn === lastHoveredBtn) return;
-                if (optBtn.disabled || optBtn.classList.contains('correct') || optBtn.classList.contains('wrong')) return;
-
-                lastHoveredBtn = optBtn;
-                clearTimeout(hoverTimer);
-
-                hoverTimer = setTimeout(() => {
-                    if (!window._questionReadCompleted || window._isSpeakingMainQuestion || ('speechSynthesis' in window && window.speechSynthesis.speaking)) return;
-                    let mainEl = optBtn.querySelector('.opt-main-text');
-                    let rawOptionText = mainEl ? mainEl.innerText.trim() : optBtn.innerText.trim();
-                    let processed = preprocessTTS(rawOptionText);
-                    if (!processed || !('speechSynthesis' in window)) return;
-
-                    let u = new SpeechSynthesisUtterance(processed);
-                    u.lang = 'ar-SA';
-                    u.rate = 0.90;
-                    u.pitch = 0.94;
-                    selectBestArabicVoice(u);
-                    window.speechSynthesis.speak(u);
-                }, 150);
-            });
-
-            document.addEventListener('mouseout', function(e) {
-                const optBtn = e.target.closest('.quiz-opt-btn');
-                if (optBtn && !optBtn.contains(e.relatedTarget)) {
-                    clearTimeout(hoverTimer);
-                    lastHoveredBtn = null;
-                }
-            });
-        })();
     </script>
 <!-- ==================== [ نهاية القسم 3 من 6 ] ==================== -->
 <script>
@@ -2690,10 +2822,7 @@
             let prevBtn = document.getElementById('prev-btn');
             let nextBtn = document.getElementById('next-btn');
             if (prevBtn) prevBtn.disabled = (globalStep === 0);
-            if (nextBtn) {
-                nextBtn.style.display = 'inline-flex';
-                nextBtn.disabled = false;
-            }
+            if (nextBtn) nextBtn.disabled = !(enableNext || isFreeExplore || isSecretEditMode);
 
             let defData = getActiveCurriculumObj();
             for (let i = 0; i < 4; i++) {
@@ -2791,9 +2920,15 @@
 
                     let wrap = document.createElement('div');
                     wrap.className = 'week-wrapper';
+                    wrap.dataset.week = String(globalWeekIdx);
+                    wrap.dataset.localUnit = String(localIdx);
+                    wrap.dataset.cycle = String(selectedMapCycle);
+                    wrap.dataset.letter = letterChar;
 
                     let btn = document.createElement('button');
                     btn.dataset.week = String(globalWeekIdx);
+                    btn.dataset.localUnit = String(localIdx);
+                    btn.dataset.cycle = String(selectedMapCycle);
                     btn.dataset.letter = letterChar;
                     btn.innerHTML = `
                         <span class="week-btn-letter">${letterChar}</span>
@@ -2939,10 +3074,47 @@
         function closeWeekModal(e) {
             if (e) e.stopPropagation();
             document.getElementById('week-modal').style.display = 'none';
+            const tip = document.getElementById('smart-tooltip');
+            if (tip) tip.classList.remove('visible', 'seals-list-mode');
+        }
+
+        function showAl3lmToast(msg) {
+            let t = document.getElementById('al3lm-glass-toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'al3lm-glass-toast';
+                t.style.cssText = 'position:fixed;bottom:22px;right:22px;z-index:13000;background:rgba(6,40,30,0.96);color:#fef08a;border:2px solid #eab308;border-radius:16px;padding:10px 20px;font-weight:900;font-size:0.95rem;box-shadow:0 12px 28px rgba(0,0,0,0.45);transition:opacity 0.25s ease;';
+                document.body.appendChild(t);
+            }
+            t.innerText = msg;
+            t.style.display = 'block';
+            t.style.opacity = '1';
+            clearTimeout(t._tmr);
+            t._tmr = setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.style.display = 'none', 260); }, 2800);
+        }
+
+        function showAl3lmConfirmModal(msg, onConfirm) {
+            let ov = document.getElementById('al3lm-confirm-modal');
+            if (ov) ov.remove();
+            ov = document.createElement('div');
+            ov.id = 'al3lm-confirm-modal';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:13500;background:rgba(4,20,15,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;';
+            ov.innerHTML = `
+                <div style="background:linear-gradient(145deg,#064e3b,#0f172a);border:2.5px solid #eab308;border-radius:24px;padding:22px 24px;max-width:420px;width:100%;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.65);">
+                    <p style="font-size:1.08rem;font-weight:800;line-height:1.7;margin-bottom:16px;color:#fef08a;">${msg}</p>
+                    <div style="display:flex;gap:10px;justify-content:center;">
+                        <button type="button" id="al3lm-cfm-yes" style="padding:8px 22px;border-radius:999px;border:2px solid #fca5a5;background:#dc2626;color:#fff;font-family:inherit;font-weight:900;cursor:pointer;">نَعَمْ</button>
+                        <button type="button" id="al3lm-cfm-no" style="padding:8px 22px;border-radius:999px;border:2px solid #6ee7b7;background:#065f46;color:#fff;font-family:inherit;font-weight:900;cursor:pointer;">إِلْغَاءٌ</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(ov);
+            ov.querySelector('#al3lm-cfm-no').onclick = () => ov.remove();
+            ov.querySelector('#al3lm-cfm-yes').onclick = () => { ov.remove(); if (onConfirm) onConfirm(); };
         }
 
         function resetProgress() {
-            if (confirm("هل أنت متأكد من مسح إنجازات الطالب في هذه السنة والبدء من الدورة الأولى؟")) {
+            showAl3lmConfirmModal("هَلْ أَنْتَ مُتَأَكِّدٌ مِنْ مَسْحِ إِنْجَازَاتِ الطَّالِبِ فِي هٰذِهِ السَّنَةِ وَالبَدْءِ مِنَ الدَّوْرَةِ الأُولَى؟", () => {
                 localStorage.removeItem(`student_week_${SAVE_KEY}`);
                 localStorage.removeItem(`student_subj_${SAVE_KEY}`);
                 for (let w = 1; w <= TOTAL_WEEKS; w++) {
@@ -2953,7 +3125,7 @@
                 }
                 for (let c = 1; c <= 7; c++) localStorage.removeItem(`cycle_exam_passed_${SAVE_KEY}_c${c}`);
                 location.reload();
-            }
+            });
         }
 // ==================== [ نهاية القسم 4 من 6 ] ====================
 </script>
@@ -3102,7 +3274,8 @@
             function render(stageContainer, labData, subjId) {
                 stopActiveTimers();
                 stageContainer.innerHTML = '';
-                const type = labData?.type || (subjId === 4 ? 'pythagoras' : (subjId === 6 ? 'optics_lens' : 'avatar_trainer'));
+                const defaultTypeMap = { 3: 'sound_wave', 4: 'pythagoras', 5: 'avatar_trainer', 6: 'optics_lens' };
+                const type = labData?.type || defaultTypeMap[subjId] || 'avatar_trainer';
 
                 const headerPill = document.createElement('div');
                 headerPill.className = 'lab-header-pill';
@@ -3115,18 +3288,127 @@
                 stageContainer.appendChild(canvasWrap);
                 stageContainer.appendChild(controlsBar);
 
-                if (type === 'fractions') {
+                if (type === 'sound_wave') {
+                    headerPill.innerHTML = '<span>مُخْتَبَرُ المَوْجَاتِ الصَّوْتِيَّةِ وَالرَّنِينِ</span>';
+                    let freq = 260, amp = 45;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 540; canvas.height = 230;
+                    canvasWrap.appendChild(canvas);
+                    const ctx = canvas.getContext('2d');
+                    let phase = 0;
+
+                    function drawWave() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        phase += (freq / 2200);
+                        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(20, 115); ctx.lineTo(520, 115); ctx.stroke();
+
+                        ctx.beginPath();
+                        const cycles = freq / 85;
+                        for (let x = 20; x <= 520; x++) {
+                            const t = (x - 20) / 500;
+                            const y = 115 + Math.sin(t * Math.PI * 2 * cycles - phase) * amp;
+                            if (x === 20) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 3.5;
+                        ctx.stroke();
+
+                        const pitchLabel = freq < 240 ? 'طَبَقَةُ القَرَارِ (تَفْخِيمٌ وَعُمْقٌ)' : (freq > 380 ? 'طَبَقَةُ الجَوَابِ (حِدَّةٌ وَإِشْرَاقٌ)' : 'الطَّبَقَةُ الوُسْطَى المُعْتَدِلَةُ');
+                        ctx.fillStyle = '#fef08a';
+                        ctx.font = 'bold 18px Tajawal, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`${pitchLabel} — التَّرَدُّدُ: ${freq} هرتز`, 270, 32);
+                        activeAnimId = requestAnimationFrame(drawWave);
+                    }
+
+                    controlsBar.innerHTML = `
+                        <label class="lab-ctrl-group">التَّرَدُّدُ (الطَّبَقَةُ) <input type="range" id="sw-f" min="150" max="520" value="${freq}"><span class="lab-val-badge" id="sw-f-v">${freq}</span></label>
+                        <label class="lab-ctrl-group">السَّعَةُ (الشِّدَّةُ) <input type="range" id="sw-a" min="15" max="75" value="${amp}"><span class="lab-val-badge" id="sw-a-v">${amp}</span></label>
+                        <button type="button" class="lab-action-mini-btn" id="sw-tone-btn">🔊 اسْمَعِ النَّغْمَةَ</button>
+                    `;
+                    controlsBar.querySelector('#sw-f').oninput = (e) => { freq = +e.target.value; controlsBar.querySelector('#sw-f-v').innerText = freq; };
+                    controlsBar.querySelector('#sw-a').oninput = (e) => { amp = +e.target.value; controlsBar.querySelector('#sw-a-v').innerText = amp; };
+                    controlsBar.querySelector('#sw-tone-btn').onclick = () => {
+                        try {
+                            const ac = getSharedAudioCtx();
+                            if (!ac) return;
+                            const o = ac.createOscillator(), g = ac.createGain();
+                            o.type = 'sine'; o.frequency.value = freq;
+                            g.gain.setValueAtTime(Math.min(0.25, amp / 300), ac.currentTime);
+                            g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.55);
+                            o.connect(g); g.connect(ac.destination);
+                            o.start(); o.stop(ac.currentTime + 0.58);
+                        } catch (_) {}
+                    };
+                    drawWave();
+                } else if (type === 'place_value') {
+                    headerPill.innerHTML = '<span>مُخْتَبَرُ المَنَازِلِ المَكَانِيَّةِ وَالأَعْدَادِ</span>';
+                    let th = 2, hu = 4, te = 3, on = 5;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 540; canvas.height = 230;
+                    canvasWrap.appendChild(canvas);
+                    const ctx = canvas.getContext('2d');
+
+                    function drawPV() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        const cols = [
+                            { lbl: 'آحَادٌ (×١)', val: on, x: 435, color: '#38bdf8' },
+                            { lbl: 'عَشَرَاتٌ (×١٠)', val: te, x: 315, color: '#10b981' },
+                            { lbl: 'مِئَاتٌ (×١٠٠)', val: hu, x: 195, color: '#eab308' },
+                            { lbl: 'أُلُوفٌ (×١٠٠٠)', val: th, x: 75, color: '#f472b6' }
+                        ];
+                        cols.forEach(c => {
+                            ctx.fillStyle = 'rgba(255,255,255,0.07)';
+                            ctx.strokeStyle = c.color;
+                            ctx.lineWidth = 2;
+                            ctx.fillRect(c.x - 48, 52, 96, 128);
+                            ctx.strokeRect(c.x - 48, 52, 96, 128);
+                            for (let k = 0; k < c.val; k++) {
+                                ctx.fillStyle = c.color;
+                                ctx.fillRect(c.x - 36 + (k % 3) * 26, 155 - Math.floor(k / 3) * 28, 20, 20);
+                            }
+                            ctx.fillStyle = '#e2e8f0';
+                            ctx.font = 'bold 14px Tajawal, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText(c.lbl, c.x, 202);
+                        });
+                        const total = th * 1000 + hu * 100 + te * 10 + on;
+                        ctx.fillStyle = '#fef08a';
+                        ctx.font = 'bold 22px Tajawal, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`العَدَدُ الكُلِّيُّ: ${total} = ${on} + ${te * 10} + ${hu * 100} + ${th * 1000}`, 270, 32);
+                    }
+
+                    controlsBar.innerHTML = `
+                        <label class="lab-ctrl-group">آحَادٌ <input type="range" id="pv-o" min="0" max="9" value="${on}" style="width:68px;"><span class="lab-val-badge" id="pv-o-v">${on}</span></label>
+                        <label class="lab-ctrl-group">عَشَرَاتٌ <input type="range" id="pv-t" min="0" max="9" value="${te}" style="width:68px;"><span class="lab-val-badge" id="pv-t-v">${te}</span></label>
+                        <label class="lab-ctrl-group">مِئَاتٌ <input type="range" id="pv-h" min="0" max="9" value="${hu}" style="width:68px;"><span class="lab-val-badge" id="pv-h-v">${hu}</span></label>
+                        <label class="lab-ctrl-group">أُلُوفٌ <input type="range" id="pv-k" min="0" max="9" value="${th}" style="width:68px;"><span class="lab-val-badge" id="pv-k-v">${th}</span></label>
+                    `;
+                    [['pv-o', v => on = v], ['pv-t', v => te = v], ['pv-h', v => hu = v], ['pv-k', v => th = v]].forEach(([id, setter]) => {
+                        controlsBar.querySelector('#' + id).oninput = (e) => {
+                            const v = +e.target.value;
+                            setter(v);
+                            controlsBar.querySelector('#' + id + '-v').innerText = v;
+                            drawPV();
+                        };
+                    });
+                    drawPV();
+                } else if (type === 'fractions') {
                     headerPill.innerHTML = '<span>مُخْتَبَرُ الكُسُورِ وَالنِّسَبِ</span>';
                     let num = labData.num || 3, den = labData.den || 8;
                     const canvas = document.createElement('canvas');
-                    canvas.width = 520; canvas.height = 250;
+                    canvas.width = 520; canvas.height = 240;
                     canvasWrap.appendChild(canvas);
                     const ctx = canvas.getContext('2d');
 
                     function drawFrac() {
                         if (num > den) num = den;
                         ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        const cx = 155, cy = 125, r = 92;
+                        const cx = 155, cy = 120, r = 90;
                         for (let i = 0; i < den; i++) {
                             const a1 = (i / den) * Math.PI * 2 - Math.PI / 2;
                             const a2 = ((i + 1) / den) * Math.PI * 2 - Math.PI / 2;
@@ -3135,15 +3417,15 @@
                             ctx.fill(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
                         }
                         const pct = ((num / den) * 100).toFixed(1).replace(/\.0$/, '');
-                        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 34px Tajawal, sans-serif'; ctx.textAlign = 'center';
-                        ctx.fillText(`${num} من ${den}`, 380, 95);
+                        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 32px Tajawal, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(`${num} مِنْ ${den}`, 380, 95);
                         ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 22px Tajawal, sans-serif';
-                        ctx.fillText(`${(num / den).toFixed(2)}  (${pct}%)`, 380, 145);
+                        ctx.fillText(`${(num / den).toFixed(2)}  (${pct}%)`, 380, 142);
                     }
 
                     controlsBar.innerHTML = `
-                        <label class="lab-ctrl-group">البسط <input type="range" id="f-num" min="0" max="12" value="${num}"><span class="lab-val-badge" id="f-num-v">${num}</span></label>
-                        <label class="lab-ctrl-group">المقام <input type="range" id="f-den" min="1" max="12" value="${den}"><span class="lab-val-badge" id="f-den-v">${den}</span></label>
+                        <label class="lab-ctrl-group">البَسْطُ <input type="range" id="f-num" min="0" max="12" value="${num}"><span class="lab-val-badge" id="f-num-v">${num}</span></label>
+                        <label class="lab-ctrl-group">المَقَامُ <input type="range" id="f-den" min="1" max="12" value="${den}"><span class="lab-val-badge" id="f-den-v">${den}</span></label>
                     `;
                     const numIn = controlsBar.querySelector('#f-num'), denIn = controlsBar.querySelector('#f-den');
                     numIn.oninput = () => { num = parseInt(numIn.value, 10); if (num > den) { den = num; denIn.value = den; } controlsBar.querySelector('#f-num-v').innerText = num; controlsBar.querySelector('#f-den-v').innerText = den; drawFrac(); };
@@ -3159,42 +3441,93 @@
 
                     function drawPyth() {
                         ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        const scale = 18, ox = 190, oy = 185;
+                        const scale = 14, ox = 165, oy = 145;
                         const pxA = a * scale, pxB = b * scale;
                         const c = Math.sqrt(a * a + b * b);
 
+                        // المربع المنشأ على الضلع الأول (أ × أ حقيقي ١٠٠٪)
                         ctx.fillStyle = 'rgba(16, 185, 129, 0.28)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2;
                         ctx.fillRect(ox - pxA, oy - pxA, pxA, pxA); ctx.strokeRect(ox - pxA, oy - pxA, pxA, pxA);
 
+                        // المربع المنشأ على الضلع الثاني (ب × ب حقيقي بلا تشويه!)
                         ctx.fillStyle = 'rgba(56, 189, 248, 0.28)'; ctx.strokeStyle = '#38bdf8';
-                        ctx.fillRect(ox, oy, pxB, pxB * 0.85); ctx.strokeRect(ox, oy, pxB, pxB * 0.85);
+                        ctx.fillRect(ox, oy, pxB, pxB); ctx.strokeRect(ox, oy, pxB, pxB);
 
                         ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - pxA); ctx.lineTo(ox + pxB, oy); ctx.closePath();
                         ctx.fillStyle = 'rgba(250, 204, 21, 0.35)'; ctx.fill(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.stroke();
-                        ctx.strokeRect(ox, oy - 12, 12, 12);
+                        ctx.strokeRect(ox, oy - 11, 11, 11);
 
                         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Tajawal, sans-serif'; ctx.textAlign = 'right';
-                        ctx.fillText(`أ يساوي ${a} ومربعه ${a * a}`, 535, 75);
-                        ctx.fillText(`ب يساوي ${b} ومربعه ${b * b}`, 535, 115);
+                        ctx.fillText(`الضِّلْعُ (أ) = ${a}  |  مُرَبَّعُهُ = ${a * a}`, 535, 72);
+                        ctx.fillText(`الضِّلْعُ (ب) = ${b}  |  مُرَبَّعُهُ = ${b * b}`, 535, 112);
                         ctx.fillStyle = '#fde047'; ctx.font = 'bold 20px Tajawal, sans-serif';
-                        ctx.fillText(`الوتر يساوي ${c.toFixed(2).replace(/\.00$/, '')}`, 535, 165);
+                        ctx.fillText(`الوَتَرُ = ${c.toFixed(2).replace(/\.00$/, '')}  (مُرَبَّعُهُ = ${a*a + b*b})`, 535, 158);
                     }
 
                     controlsBar.innerHTML = `
-                        <label class="lab-ctrl-group">الضلع الأول <input type="range" id="p-a" min="2" max="8" value="${a}"><span class="lab-val-badge" id="p-a-v">${a}</span></label>
-                        <label class="lab-ctrl-group">الضلع الثاني <input type="range" id="p-b" min="2" max="9" value="${b}"><span class="lab-val-badge" id="p-b-v">${b}</span></label>
+                        <label class="lab-ctrl-group">الضِّلْعُ الأَوَّلُ <input type="range" id="p-a" min="2" max="7" value="${a}"><span class="lab-val-badge" id="p-a-v">${a}</span></label>
+                        <label class="lab-ctrl-group">الضِّلْعُ الثَّانِي <input type="range" id="p-b" min="2" max="8" value="${b}"><span class="lab-val-badge" id="p-b-v">${b}</span></label>
                     `;
                     controlsBar.querySelector('#p-a').oninput = (e) => { a = +e.target.value; controlsBar.querySelector('#p-a-v').innerText = a; drawPyth(); };
                     controlsBar.querySelector('#p-b').oninput = (e) => { b = +e.target.value; controlsBar.querySelector('#p-b-v').innerText = b; drawPyth(); };
                     drawPyth();
+                } else if (type === 'optics_lens') {
+                    headerPill.innerHTML = '<span>مُخْتَبَرُ البَصَرِيَّاتِ وَالمِجْهَرِ العِلْمِيِّ</span>';
+                    let focal = 110, zoomMag = 2;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 540; canvas.height = 235;
+                    canvasWrap.appendChild(canvas);
+                    const ctx = canvas.getContext('2d');
+
+                    function drawOptics() {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        const lensX = 250, cy = 118;
+                        // المحور البصري
+                        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.setLineDash([5, 4]);
+                        ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(520, cy); ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // العدسة المحدبة
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.ellipse(lensX, cy, 16, 74, 0, 0, Math.PI * 2);
+                        ctx.fill(); ctx.stroke();
+
+                        // الأشعة الضوئية المتجمعة في البؤرة
+                        const fx = lensX + focal;
+                        [-48, -24, 0, 24, 48].forEach(dy => {
+                            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+                            ctx.beginPath();
+                            ctx.moveTo(40, cy + dy);
+                            ctx.lineTo(lensX, cy + dy);
+                            ctx.lineTo(fx, cy);
+                            ctx.stroke();
+                        });
+
+                        // البؤرة المضيئة + معاينة التكبير المجهري
+                        ctx.fillStyle = '#fef08a';
+                        ctx.beginPath(); ctx.arc(fx, cy, 5 + zoomMag * 1.4, 0, Math.PI * 2); ctx.fill();
+
+                        ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 16px Tajawal, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(`البُعْدُ البُؤْرِيُّ: ${focal} ملم  |  قُوَّةُ التَّكْبِيرِ: ×${zoomMag * 100}`, 270, 26);
+                    }
+
+                    controlsBar.innerHTML = `
+                        <label class="lab-ctrl-group">البُعْدُ البُؤْرِيُّ <input type="range" id="op-f" min="65" max="210" value="${focal}"><span class="lab-val-badge" id="op-f-v">${focal}</span></label>
+                        <label class="lab-ctrl-group">التَّكْبِيرُ <input type="range" id="op-z" min="1" max="5" value="${zoomMag}"><span class="lab-val-badge" id="op-z-v">×${zoomMag * 100}</span></label>
+                    `;
+                    controlsBar.querySelector('#op-f').oninput = (e) => { focal = +e.target.value; controlsBar.querySelector('#op-f-v').innerText = focal; drawOptics(); };
+                    controlsBar.querySelector('#op-z').oninput = (e) => { zoomMag = +e.target.value; controlsBar.querySelector('#op-z-v').innerText = '×' + (zoomMag * 100); drawOptics(); };
+                    drawOptics();
                 } else {
-                    headerPill.innerHTML = '<span>المُدَرِّبُ الحَرَكِيُّ وَالتَّنَفُّسُ</span>';
-                    let currentPose = labData.pose || 0;
+                    headerPill.innerHTML = '<span>المُدَرِّبُ الحَرَكِيُّ وَالتَّنَفُّسُ المَوْزُونُ</span>';
+                    let currentPose = labData?.pose || 0;
                     const POSES = [
-                        { name: 'الاستقامة ورفع الذراعين مع الشهيق', lArm: -145, rArm: 145, lLeg: -8, rLeg: 8 },
-                        { name: 'التوازن على قدم واحدة وثبات المركز', lArm: -90, rArm: 90, lLeg: 0, rLeg: 55 },
-                        { name: 'القرفصاء المعتدلة مع الاتزان', lArm: -75, rArm: 75, lLeg: -32, rLeg: 32 },
-                        { name: 'إرخاء الكتفين والزفير الهادئ', lArm: -25, rArm: 25, lLeg: -10, rLeg: 10 }
+                        { name: 'الاِسْتِقَامَةُ وَرَفْعُ الذِّرَاعَيْنِ مَعَ الشَّهِيقِ', lArm: -145, rArm: 145, lLeg: -8, rLeg: 8 },
+                        { name: 'التَّوَازُنُ عَلَى قَدَمٍ وَاحِدَةٍ وَثَبَاتُ المَرْكَزِ', lArm: -90, rArm: 90, lLeg: 0, rLeg: 55 },
+                        { name: 'القُرْفُصَاءُ المُعْتَدِلَةُ مَعَ اسْتِقَامَةِ الظَّهْرِ', lArm: -75, rArm: 75, lLeg: -32, rLeg: 32 },
+                        { name: 'إِرْخَاءُ الكَتِفَيْنِ وَالزَّفِيرُ الهَادِئُ', lArm: -25, rArm: 25, lLeg: -10, rLeg: 10 }
                     ];
 
                     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -3207,7 +3540,7 @@
                         const p = POSES[currentPose % POSES.length];
                         breathPhase += 0.045;
                         const breathR = 26 + Math.sin(breathPhase) * 11;
-                        const breathTxt = Math.cos(breathPhase) >= 0 ? 'شهيق' : 'زفير';
+                        const breathTxt = Math.cos(breathPhase) >= 0 ? 'شَهِيقٌ' : 'زَفِيرٌ';
 
                         svg.innerHTML = `
                             <circle cx="330" cy="105" r="${breathR}" fill="rgba(16,185,129,0.28)" stroke="#fde047" stroke-width="2.5"/>
@@ -3225,8 +3558,8 @@
                     }
 
                     controlsBar.innerHTML = `
-                        <button class="lab-action-mini-btn" id="av-prev">السابق</button>
-                        <button class="lab-action-mini-btn" id="av-next">التالي</button>
+                        <button type="button" class="lab-action-mini-btn" id="av-prev" title="الحركة السابقة">❯</button>
+                        <button type="button" class="lab-action-mini-btn" id="av-next" title="الحركة التالية">❮</button>
                     `;
                     controlsBar.querySelector('#av-prev').onclick = () => { currentPose = (currentPose + POSES.length - 1) % POSES.length; };
                     controlsBar.querySelector('#av-next').onclick = () => { currentPose = (currentPose + 1) % POSES.length; };
@@ -3270,33 +3603,38 @@
             document.querySelector('.content-area').appendChild(btn);
         }
 
-        // سحب سؤال واحد عشوائي في كل مرة من مصفوفة الأسئلة الداخلية (أو توليد سؤال ديناميكي من الشرائح عند عدم وجود مصفوفة)
+        // خصم نقطة/نجمة عند الإجابة الخاطئة مع إتاحة إعادة المحاولة بتنبيه واضح
+        function deductStarPenaltyOnWrongAnswer() {
+            if (isFreeExplore || isSecretEditMode) return 'تَأَمَّلِ السُّؤَالَ جَيِّدًا وَحَاوِلْ مَرَّةً أُخْرَى!';
+            // محاولة خصم نجمة مكتسبة في الوحدة الحالية لتشجيع التركيز وعدم التخمين العشوائي
+            for (let s = 7; s >= 1; s--) {
+                if (localStorage.getItem(`subj_star_${SAVE_KEY}_w${playWeek}_s${s}`) === '1') {
+                    localStorage.removeItem(`subj_star_${SAVE_KEY}_w${playWeek}_s${s}`);
+                    localStorage.setItem(`subj_bat_${SAVE_KEY}_w${playWeek}_s${s}`, '2');
+                    updateHeaderScoreUI();
+                    return '⚠️ إِجَابَةٌ غَيْرُ صَحِيحَةٍ — خُصِمَتْ نَجْمَةٌ وَاحِدَةٌ (⭐ -١)! رَكِّزْ فِي مَعْنَى الدَّرْسِ وَأَعِدِ المُحَاوَلَةَ.';
+                }
+            }
+            // إن لم يكن لديه نجمة بعد، ننقص شحنة البطارية الحالية بمقدار ١ مع تنبيه
+            localStorage.setItem(`subj_bat_${SAVE_KEY}_w${playWeek}_s${activeViewSubj}`, '0');
+            updateButtonsUI();
+            return '⚠️ إِجَابَةٌ غَيْرُ صَحِيحَةٍ — خُصِمَتْ نُقْطَةُ تَرْكِيزٍ (-١)! اقْرَأِ الخِيَارَاتِ بِتَأَنٍّ وَأَعِدِ المُحَاوَلَةَ.';
+        }
+
         function buildDynamicFallbackPoolFromSlides(defData) {
-            const slides = defData?.learn?.slides || [];
-            const pool = [];
-            slides.forEach((sl) => {
-                if (!sl || !sl.text) return;
-                const sents = String(sl.text).split(/(?<=[.؟!؛])\s+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 5);
-                sents.slice(0, 2).forEach(sent => {
-                    const words = sent.split(/\s+/);
-                    const half = Math.ceil(words.length / 2);
-                    const stem = words.slice(0, half).join(' ') + ' ...';
-                    const rightRest = words.slice(half).join(' ');
-                    if (rightRest) {
-                        pool.push({
-                            q: `أَكْمِلِ العِبَارَةَ الوَارِدَةَ فِي الدَّرْسِ: ${stem}`,
-                            focusWord: '',
-                            options: [
-                                { text: rightRest, correct: true },
-                                { text: 'يَتَرَاجَعُ عَنِ الفَهْمِ وَيَتْرُكُ مِيزَانَ الحِكْمَةِ.', correct: false },
-                                { text: 'يَتَسَرَّعُ بِلَا تَثَبُّتٍ وَلَا دَلِيلٍ وَاضِحٍ.', correct: false },
-                                { text: 'يُهْمِلُ التَّطْبِيقَ وَيَنْسَى أَصْلَ القَاعِدَةِ.', correct: false }
-                            ]
-                        });
-                    }
-                });
-            });
-            return pool;
+            const title = defData?.learn?.introTitle || SUBJ_TITLES[activeViewSubj] || 'الدَّرْسُ';
+            const goal = defData?.learn?.introGoal || '';
+            if (!goal) return [];
+            return [{
+                q: `مَا المَقْصِدُ العِلْمِيُّ الرَّئِيسُ الَّذِي يُقَرِّرُهُ دَرْسُ «${title}»؟`,
+                focusWord: '',
+                options: [
+                    { text: goal, correct: true },
+                    { text: 'إِغْفَالُ الفَهْمِ العِلْمِيِّ وَالاِكْتِفَاءُ بِالتَّخْمِينِ العَشْوَائِيِّ.', correct: false },
+                    { text: 'فَصْلُ المَعْرِفَةِ النَّظَرِيَّةِ عَنِ التَّطْبِيقِ العَمَلِيِّ المُتْقَنِ.', correct: false },
+                    { text: 'التَّسَرُّعُ فِي الحُكْمِ قَبْلَ التَّثَبُّتِ مِنَ القَاعِدَةِ وَالبُرْهَانِ.', correct: false }
+                ]
+            }];
         }
 
         function pickSingleRandomQuestionFromPool(defData) {
@@ -3323,7 +3661,11 @@
                 const safeIdx = Math.min(currentQuestionIdx, sourcePool.length - 1);
                 return sourcePool[safeIdx];
             }
-            const randIdx = Math.floor(Math.random() * sourcePool.length);
+            // عند تبديل السؤال نختار سؤالاً مختلفاً عن السؤال الحالي متى توفر أكثر من سؤال
+            let randIdx = Math.floor(Math.random() * sourcePool.length);
+            if (sourcePool.length > 1 && randIdx === currentQuestionIdx) {
+                randIdx = (randIdx + 1) % sourcePool.length;
+            }
             currentQuestionIdx = randIdx;
             return sourcePool[randIdx];
         }
@@ -3346,13 +3688,13 @@
         function extractQuestionStemAndFocus(qObj) {
             let rawQ = String(qObj.q || '').trim();
             if (qObj.focusWord) return { stem: rawQ.replace(`«${qObj.focusWord}»`, '').trim(), focus: qObj.focusWord };
-            let guillemetMatch = rawQ.match(/«([^»]+)»/);
-            if (guillemetMatch) return { stem: rawQ.replace(guillemetMatch[0], '').trim(), focus: guillemetMatch[1] };
             return { stem: rawQ, focus: '' };
         }
 
-        // عرض سؤال واحد عشوائي فقط لكل ختم (وعند إعادة فتح الختم أو ضغط زر التبديل يظهر سؤال آخر من المصفوفة)
         function renderSingleRandomQuizStation(contentDiv, defData) {
+            // إيقاف أي قراءة آلية سابقة فور دخول طور الأسئلة التزاماً بقاعدة مرحلة عبد
+            stopAllSpeech();
+
             const allQuestions = defData?.play?.questions || [];
             if (!currentRandomQuestion || isSecretEditMode) {
                 currentRandomQuestion = pickSingleRandomQuestionFromPool(defData);
@@ -3374,12 +3716,13 @@
             let qBox = document.createElement('div');
             qBox.className = 'quiz-question-box';
             qBox.innerHTML = `
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-                    <span style="font-size:0.86rem; font-weight:900; color:#047857;">${SUBJ_TITLES[activeViewSubj]}</span>
-                    ${allQuestions.length > 1 && !isSecretEditMode ? `<button type="button" class="skip-gift-btn" id="reroll-q-btn" title="سؤال آخر من بنك هذا الختم">🎲 سؤال آخر</button>` : ''}
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:8px;">
+                    <span style="font-size:0.88rem; font-weight:900; color:#047857;">${SUBJ_TITLES[activeViewSubj]}</span>
+                    ${allQuestions.length > 1 && !isSecretEditMode ? `<button type="button" class="skip-gift-btn" id="reroll-q-btn" title="تبديل السؤال من بنك هذا الختم">🔄</button>` : ''}
                 </div>
                 <p class="quiz-question-stem" data-edit-field="q_stem">${colorizeHarakaAndMadd(stem)}</p>
                 ${focus ? `<div class="quiz-focus-target" data-edit-field="q_focus">${colorizeHarakaAndMadd(focus)}</div>` : ''}
+                <div id="quiz-penalty-banner" style="display:none; margin-top:10px; padding:8px 14px; border-radius:14px; background:#fef2f2; border:2px solid #ef4444; color:#991b1b; font-weight:800; font-size:0.92rem;"></div>
             `;
             card.appendChild(qBox);
 
@@ -3396,8 +3739,8 @@
             let shuffledOpts = (isTrueFalse || isSecretEditMode) ? processedOpts : [...processedOpts].sort(() => Math.random() - 0.5);
 
             let maxOptLen = Math.max(...shuffledOpts.map(o => o.mainText.replace(/[\u064B-\u0652]/g, '').length));
-            let gridClass = isTrueFalse ? 'grid-2x1' : (maxOptLen > 28 ? 'grid-stack' : 'grid-2x2');
-            let btnSizeClass = isTrueFalse ? 'opt-word' : (maxOptLen <= 4 ? 'opt-huge-glyph' : (maxOptLen > 28 ? 'opt-sentence' : 'opt-word'));
+            let gridClass = isTrueFalse ? 'grid-2x1' : (maxOptLen > 34 ? 'grid-stack' : 'grid-2x2');
+            let btnSizeClass = isTrueFalse ? 'opt-word' : (maxOptLen <= 4 ? 'opt-huge-glyph' : (maxOptLen > 34 ? 'opt-sentence' : 'opt-word'));
 
             let optsGrid = document.createElement('div');
             optsGrid.className = `quiz-options-grid ${gridClass}`;
@@ -3415,10 +3758,18 @@
                 btn.onclick = (ev) => {
                     if (isSecretEditMode || isAnswered) return;
                     const targetBtn = ev.currentTarget.closest('.quiz-opt-btn') || btn;
+                    const penaltyBanner = qBox.querySelector('#quiz-penalty-banner');
                     if (opt.correct) {
                         isAnswered = true;
                         targetBtn.classList.add('correct');
                         optsGrid.querySelectorAll('.quiz-opt-btn').forEach(b => b.disabled = true);
+                        if (penaltyBanner) {
+                            penaltyBanner.style.display = 'block';
+                            penaltyBanner.style.background = '#ecfdf5';
+                            penaltyBanner.style.borderColor = '#10b981';
+                            penaltyBanner.style.color = '#065f46';
+                            penaltyBanner.innerText = '🌟 أَحْسَنْتَ! إِجَابَةٌ دَقِيقَةٌ وَصَحِيحَةٌ.';
+                        }
                         playCorrectChime();
                         setSubjBatteryLevel(playWeek, activeViewSubj, 2);
                         updateNavButtons(true);
@@ -3427,6 +3778,14 @@
                         targetBtn.classList.add('wrong');
                         targetBtn.disabled = true;
                         playWrongTone();
+                        const warnMsg = deductStarPenaltyOnWrongAnswer();
+                        if (penaltyBanner) {
+                            penaltyBanner.style.display = 'block';
+                            penaltyBanner.style.background = '#fef2f2';
+                            penaltyBanner.style.borderColor = '#ef4444';
+                            penaltyBanner.style.color = '#991b1b';
+                            penaltyBanner.innerText = warnMsg;
+                        }
                     }
                 };
                 optsGrid.appendChild(btn);
@@ -3435,10 +3794,7 @@
             card.appendChild(optsGrid);
             contentDiv.appendChild(card);
 
-            updateNavButtons(true);
-            showCornerAction(() => handleNextClick(), false);
-            let spokenQ = (focus && focus !== stem) ? `${stem} ، ${focus}` : stem;
-            speakText(spokenQ, () => { updateNavButtons(true); showCornerAction(() => handleNextClick(), false); });
+            if (isFreeExplore || isSecretEditMode) updateNavButtons(true);
             if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
         }
 
@@ -3473,8 +3829,8 @@
             updateNavButtons(true);
             showCornerAction(() => completeLesson(activeViewSubj), true);
 
-            let rawSteps = Array.isArray(defData?.apply?.steps) ? defData.apply.steps.join(' ، ') : stepsArr.join(' ، ');
-            speakText(rawSteps);
+            // التوقف عن القراءة الآلية في طور التطبيق (القارئ في مرحلة عبد يقرأ المدخل والدرس فقط)
+            stopAllSpeech();
             if (isSecretEditMode) attachEditHooksToCurrentStation(defData);
         }
 
@@ -3558,8 +3914,17 @@
                 let slides = (defData.learn?.slides && defData.learn.slides.length > 0) ? defData.learn.slides : [
                     { img: defaultImg, text: `هٰذَا دَرْسُ (${subjName}) قَيْدُ التَّحْضِيرِ` }
                 ];
+                if (slides.length > 0 && slides[0] && typeof slides[0].text === 'string') {
+                    const _stripD = (v) => String(v || '').replace(/[\u0617-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+                    const _isTawbah = /التوبة|براءة/.test(_stripD(defData?.learn?.introTitle || ''));
+                    const _anySlideHasAyah = slides.some(sl => /﴿[^﴾]+﴾/.test(sl?.text || ''));
+                    const _firstStartsBasmala = _stripD(slides[0].text).replace(/[﴿﴾«»"'\s✦▪•]/g, '').startsWith('بسماللهالرحمنالرحيم');
+                    if (_anySlideHasAyah && !_isTawbah && !_firstStartsBasmala) {
+                        slides[0].text = `بِسْمِ اللَّهِ الرَّحْمَـٰنِ الرَّحِيمِ\n\n${slides[0].text}`;
+                    }
+                }
 
-                const hasLabInLesson = slides.some(s => Boolean(s.labData)) || Boolean(defData.learn?.labData) || [3, 4, 5].includes(activeViewSubj);
+                const hasLabInLesson = slides.some(s => Boolean(s.labData)) || Boolean(defData.learn?.labData) || [3, 4, 5, 6].includes(activeViewSubj);
                 const hasCustomVideo = Boolean(defData.learn?.video && String(defData.learn.video).trim().length > 0);
                 const hasSlidesInLesson = slides.length > 0;
 
@@ -3779,11 +4144,22 @@
                                 imgEl.src = s.img || activeDefaultImg || defaultImg;
                                 zoomCornerBtn.style.display = isSecretEditMode ? 'none' : 'inline-flex';
                             }
-                            updateNavButtons(true);
-                            showCornerAction(() => handleNextClick(), false);
+                            if (currentSlide >= slides.length - 1 || isFreeExplore) {
+                                updateNavButtons(true);
+                                showCornerAction(() => handleNextClick(), false);
+                            }
                         }
 
-                        textContent.innerHTML = colorizeHarakaAndMadd(s.text || `هٰذَا دَرْسُ (${subjName}) قَيْدُ التَّحْضِيرِ`);
+                        const rawSlideTxt = s.text || `هٰذَا دَرْسُ (${subjName}) قَيْدُ التَّحْضِيرِ`;
+                        if (!isSecretEditMode && /^بِسْمِ اللَّهِ الرَّحْمَ[ـ\u0670]*نِ الرَّحِيمِ\s*\n/.test(rawSlideTxt.trim())) {
+                            const trimmedSlide = rawSlideTxt.trim();
+                            const firstNl = trimmedSlide.indexOf('\n');
+                            const basmalaHeader = trimmedSlide.slice(0, firstNl).trim();
+                            const restSlideBody = trimmedSlide.slice(firstNl).replace(/^\s+/, '');
+                            textContent.innerHTML = `<div class="slide-basmala-banner">${colorizeHarakaAndMadd(basmalaHeader)}</div>` + colorizeHarakaAndMadd(restSlideBody);
+                        } else {
+                            textContent.innerHTML = colorizeHarakaAndMadd(rawSlideTxt);
+                        }
                         textBox.scrollTop = 0;
                         prevBtn.style.display = (layerName === 'slides' && currentSlide > 0) ? 'flex' : 'none';
                         nextBtn.style.display = (layerName === 'slides' && currentSlide < slides.length - 1) ? 'flex' : 'none';
@@ -3808,7 +4184,11 @@
                             playCurrentSlideAudio();
                         }
                     };
-                    soundIcon.onclick = (e) => { e.stopPropagation(); playCurrentSlideAudio(); };
+                    soundIcon.onclick = (e) => {
+                        e.stopPropagation();
+                        let s = slides[currentSlide];
+                        speakText(s.tts || s.text, null, null, { forceSpeak: true });
+                    };
 
                     imgBox.appendChild(imgEl);
                     imgBox.appendChild(cardStageEl);
@@ -3849,7 +4229,7 @@
             if (existingCorner) existingCorner.remove();
 
             let contentDiv = document.getElementById('main-content');
-            document.getElementById('next-btn').disabled = false;
+            document.getElementById('next-btn').disabled = true;
             document.getElementById('prev-btn').disabled = true;
 
             if (isFreeExplore || isSecretEditMode) {
@@ -3859,7 +4239,6 @@
             }
 
             markSubjStarEarned(playWeek, subjId);
-            if (typeof window.syncAl3lmStudentProgressSnapshot === 'function') window.syncAl3lmStudentProgressSnapshot();
             updateHeaderScoreUI();
 
             if (subjId < 7) {
@@ -3884,21 +4263,35 @@
                     localStorage.setItem(`student_subj_${SAVE_KEY}`, actualSubj);
                 }
 
-                const finishedW = playWeek;
-                const finishedLtr = getAbjadChar(finishedW - 1);
-                const scoreStr = `${toArDigits(wStars)} / ٧ ⭐`;
-                if (typeof window.recordUnitCompletionAndExitToStudentPortal === 'function') {
-                    window.recordUnitCompletionAndExitToStudentPortal(contentDiv, {
-                        year: RAW_YEAR,
-                        week: finishedW,
-                        letter: finishedLtr,
-                        title: `حرف (${finishedLtr}) — الوحدة ${finishedW}`,
-                        score: scoreStr,
-                        extraExamBtn: finishedCycle ? {
-                            label: `🏆 الامتحان الشامل للدورة ${ARABIC_CYCLE_NAMES[finishedCycleNum]}`,
-                            onClick: () => { selectedMapCycle = finishedCycleNum; openCycleComprehensiveExam(); }
-                        } : null
-                    });
+                if (finishedCycle) {
+                    contentDiv.innerHTML = `
+                        <div class="fancy-card" style="justify-content:center; gap:14px;">
+                            <div style="font-size:clamp(4rem,15vmin,7rem);">🏆🌟</div>
+                            <h1 style="color:#065f46; font-size:clamp(1.5rem,4vmin,2.4rem);">تَمَّ إِتْمَامُ الدَّوْرَةِ ${ARABIC_CYCLE_NAMES[finishedCycleNum]} (${toArDigits(wStars)}/٧ ⭐)</h1>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                                <button class="cycle-exam-banner-btn" style="max-width:320px;" onclick="selectedMapCycle=${finishedCycleNum}; openCycleComprehensiveExam();">الامتحان الشامل للدورة</button>
+                                <button class="skip-gift-btn" style="padding:8px 18px;" onclick="location.reload()">الوحدة التالية</button>
+                            </div>
+                        </div>`;
+                    speakText(`تَمَّ إِتْمَامُ الدَّوْرَةِ ${ARABIC_CYCLE_NAMES[finishedCycleNum]}`);
+                } else {
+                    if (typeof window.recordUnitCompletionAndExitToStudentPortal === 'function' && localStorage.getItem('al3lm_active_student_user')) {
+                        window.recordUnitCompletionAndExitToStudentPortal(contentDiv, {
+                            year: RAW_YEAR,
+                            week: playWeek,
+                            letter: getAbjadChar(playWeek - 1),
+                            title: `الوحدة ${playWeek}`,
+                            score: `${wStars}/7 ⭐`
+                        });
+                    } else {
+                        contentDiv.innerHTML = `
+                            <div class="fancy-card" style="cursor:pointer; justify-content:center; gap:12px;" onclick="playWeek=actualWeek; playMaxSubj=actualSubj; activeViewSubj=1; isReviewMode=false; initApp();">
+                                <div style="font-size:clamp(4.5rem,16vmin,8rem);">🏅🌟</div>
+                                <h1 style="color:#065f46; font-size:clamp(1.5rem,4vmin,2.4rem);">تَمَّ إِتْمَامُ الوَحْدَةِ بِنَجَاحٍ!</h1>
+                                <div style="font-size:1.5rem; letter-spacing:4px;">${'⭐'.repeat(wStars)}</div>
+                                <p style="font-weight:800; color:#047857;">اضْغَطْ لِلِانْتِقَالِ إِلَى الوَحْدَةِ التَّالِيَةِ ⬅</p>
+                            </div>`;
+                    }
                 }
             }
         }
@@ -4100,7 +4493,7 @@
 
         async function replaceStationMediaWithFile(mediaEl, file) {
             if (!file || !mediaEl) return;
-            if (!confirm("هل أنت متأكد من استبدال الوسائط الحالية بالملف المختار؟")) return;
+            // استبدال مباشر في وضع المعلم
             let defData = ensureLessonSlotInCurriculum();
             window._touchedLessons[`${playWeek}_${activeViewSubj}`] = true;
             const newMediaDataUrl = await readFileAsDataURL(file);
@@ -4154,8 +4547,8 @@
             if (editOwner === 'main') {
                 try {
                     localStorage.setItem(`custom_curriculum_edits_y${yearKey}`, JSON.stringify(window.curriculumData[yearKey]));
-                    alert(`تم حفظ تعديلات السنة ${yearKey} بنجاح.`);
-                } catch (e) { alert("ذاكرة المتصفح ممتلئة."); }
+                    showAl3lmToast(`تَمَّ حِفْظُ تَعْدِيلَاتِ السَّنَةِ ${yearKey} بِنَجَاحٍ.`);
+                } catch (e) { showAl3lmToast("ذَاكِرَةُ المُتَصَفِّحِ مُمْتَلِئَةٌ."); }
                 return;
             }
 
@@ -4167,7 +4560,7 @@
                 existingDelta[w][s] = window.curriculumData[yearKey][w][s];
             });
             localStorage.setItem(storageKey, JSON.stringify(existingDelta));
-            alert(`تم حفظ تعديلات السنة ${yearKey} بنجاح.`);
+            showAl3lmToast(`تَمَّ حِفْظُ تَعْدِيلَاتِ السَّنَةِ ${yearKey} بِنَجَاحٍ.`);
         }
 
         function changeSchoolBranch(branchId) {
@@ -4234,76 +4627,6 @@
         updateTTSButtonUI();
         updateHeaderScoreUI();
         updateNavButtons(false);
-
-        (function initStage2MapLetterSevenSealsTooltip() {
-            const SEAL_ICONS_7 = { 1: '🗣️', 2: '👁️', 3: '👂', 4: '✋', 5: '👣', 6: '🍏', 7: '💧' };
-            const tooltipEl = document.getElementById('smart-tooltip');
-            const titleEl = document.getElementById('smart-tip-title');
-            const descEl = document.getElementById('smart-tip-desc');
-            if (!tooltipEl || !titleEl || !descEl) return;
-
-            function getStage2SealTitleForWeek(globalW, s, ltr) {
-                const yObj = window.curriculumData && window.curriculumData[RAW_YEAR];
-                const cycW = ((globalW - 1) % WEEKS_PER_CYCLE) + 1;
-                let item = (yObj && yObj[globalW] && yObj[globalW][s])
-                    || (globalW <= 28 && yObj && yObj[cycW] && yObj[cycW][s])
-                    || null;
-                if (!item) {
-                    const cycNum = Math.ceil(globalW / WEEKS_PER_CYCLE);
-                    const rawPack = window.STAGE2_CURRICULA && window.STAGE2_CURRICULA[`Y${RAW_YEAR}_C${cycNum}`];
-                    if (rawPack && Array.isArray(rawPack.units)) {
-                        const uObj = rawPack.units.find((u, idx) => (parseInt(u.unit, 10) || (idx + 1)) === cycW);
-                        const sl = uObj && uObj.seals && (uObj.seals[s] || uObj.seals[String(s)]);
-                        if (sl && sl.title) return String(sl.title).trim();
-                    }
-                }
-                const introT = item && item.learn && item.learn.introTitle
-                    ? String(item.learn.introTitle).replace(/<[^>]*>/g, '').trim()
-                    : '';
-                return introT || `${SUBJ_TITLES[s] || ''} (${ltr})`;
-            }
-
-            function positionStage2Tip(cx, cy) {
-                const pad = 10;
-                const rect = tooltipEl.getBoundingClientRect();
-                let x = cx - (rect.width / 2);
-                let y = cy + 18;
-                if (x < pad) x = pad;
-                if (x + rect.width > window.innerWidth - pad) x = window.innerWidth - rect.width - pad;
-                if (y + rect.height > window.innerHeight - pad) y = Math.max(pad, cy - rect.height - 12);
-                tooltipEl.style.left = `${x}px`;
-                tooltipEl.style.top = `${y}px`;
-            }
-
-            document.addEventListener('mouseover', function(e) {
-                const btn = e.target.closest && e.target.closest('.week-btn-item');
-                if (!btn) {
-                    tooltipEl.classList.remove('visible', 'seals-list-mode');
-                    return;
-                }
-                const ltr = btn.dataset.letter || btn.querySelector('.week-btn-letter')?.innerText || '';
-                const gw = parseInt(btn.dataset.week || '1', 10) || 1;
-                const cyc = getCycleFromGlobalWeek(gw);
-                const lines = [];
-                for (let s = 1; s <= 7; s++) {
-                    const t = getStage2SealTitleForWeek(gw, s, ltr)
-                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                    lines.push(`<div class="tip-seal-line"><span class="tip-seal-ico">${SEAL_ICONS_7[s]}</span><span class="tip-seal-txt">${t}</span></div>`);
-                }
-                tooltipEl.classList.add('seals-list-mode', 'visible');
-                titleEl.innerText = `حَرْفُ (${ltr}) — الدَّوْرَةُ ${ARABIC_CYCLE_NAMES[cyc] || toArDigits(cyc)}`;
-                descEl.innerHTML = lines.join('');
-                positionStage2Tip(e.clientX, e.clientY);
-            });
-
-            document.addEventListener('mousemove', function(e) {
-                if (tooltipEl.classList.contains('visible')) positionStage2Tip(e.clientX, e.clientY);
-            });
-
-            document.addEventListener('mousedown', function() {
-                tooltipEl.classList.remove('visible', 'seals-list-mode');
-            });
-        })();
 // ==================== [ نهاية القسم 6 من 6 ] ====================
 </script>
 <style>
@@ -4371,8 +4694,25 @@
     }
     .slider-image-box {
         flex: 0 0 auto !important;
-        height: clamp(230px, 46dvh, 420px) !important;
-        min-height: 230px !important;
+        height: clamp(230px, 44dvh, 400px) !important;
+        min-height: 220px !important;
+    }
+    @media (min-width: 900px) {
+        .slider-container:not(:has(.interactive-lab-stage[style*="flex"])) {
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            gap: 16px !important;
+        }
+        .slider-container:not(:has(.interactive-lab-stage[style*="flex"])) .slider-image-box {
+            flex: 0 0 38% !important;
+            max-width: 380px !important;
+            position: sticky !important;
+            top: 8px !important;
+            height: clamp(250px, 52dvh, 420px) !important;
+        }
+        .slider-container:not(:has(.interactive-lab-stage[style*="flex"])) .slider-text-box {
+            flex: 1 1 60% !important;
+        }
     }
     .slider-image-box:has(.interactive-lab-stage[style*="flex"]),
     .slider-image-box:has(.auto-flashcard-stage[style*="flex"]) {
@@ -4420,16 +4760,16 @@
         left: 18px;
         right: auto;
         bottom: auto;
-        width: clamp(44px, 7vmin, 52px);
-        height: clamp(44px, 7vmin, 52px);
+        width: clamp(42px, 6.8vmin, 50px);
+        height: clamp(42px, 6.8vmin, 50px);
         border-radius: 50%;
-        background: linear-gradient(135deg, #065f46 0%, #022c22 100%);
+        background: rgba(15, 23, 42, 0.28);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
-        border: 2.5px solid #fde047;
-        color: #fef08a;
+        border: 1.5px solid rgba(250, 204, 21, 0.35);
+        color: rgba(254, 240, 138, 0.7);
         font-family: 'Cairo', 'Tajawal', sans-serif;
-        font-size: clamp(1.4rem, 3.5vmin, 1.85rem);
+        font-size: clamp(1.35rem, 3.4vmin, 1.75rem);
         font-weight: 900;
         line-height: 1;
         display: flex;
@@ -4437,8 +4777,8 @@
         justify-content: center;
         cursor: pointer;
         z-index: 9500;
-        opacity: 0.96;
-        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 12px rgba(250, 204, 21, 0.35);
+        opacity: 0.32;
+        box-shadow: none;
         transition: opacity 0.25s ease, transform 0.22s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
     }
     #ai-tutor-q-btn:hover,
@@ -4648,7 +4988,7 @@
     }
 
     @media (max-width: 680px) {
-        #ai-tutor-q-btn { width: 40px; height: 40px; top: 58px; left: 10px; font-size: 1.3rem; opacity: 0.96; }
+        #ai-tutor-q-btn { width: 38px; height: 38px; top: 64px; left: 10px; font-size: 1.25rem; }
     }
 </style>
 
@@ -4708,7 +5048,7 @@
             return sessionMemoryMap.get(contextKey);
         }
         try {
-            const raw = sessionStorage.getItem(STORAGE_PREFIX + encodeURIComponent(contextKey));
+            const raw = sessionStorage.getItem(STORAGE_PREFIX + encodeURIComponent(contextKey)) || localStorage.getItem(STORAGE_PREFIX + encodeURIComponent(contextKey));
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (Array.isArray(parsed)) {
@@ -4726,7 +5066,9 @@
         if (!contextKey) return;
         sessionMemoryMap.set(contextKey, messagesArr);
         try {
-            sessionStorage.setItem(STORAGE_PREFIX + encodeURIComponent(contextKey), JSON.stringify(messagesArr));
+            const serialized = JSON.stringify(messagesArr);
+            sessionStorage.setItem(STORAGE_PREFIX + encodeURIComponent(contextKey), serialized);
+            localStorage.setItem(STORAGE_PREFIX + encodeURIComponent(contextKey), serialized);
         } catch (_) {}
     }
 
@@ -4744,7 +5086,7 @@
         if (!arabicOnly) return;
         try {
             if (typeof speakText === 'function') {
-                speakText(arabicOnly);
+                speakText(arabicOnly, null, null, { forceSpeak: true });
             } else if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(arabicOnly);
@@ -4763,9 +5105,9 @@
             }
         } catch (_) {}
 
-        const headerTitle = document.getElementById('header-lesson-title')?.innerText?.trim() || 'الدرس الحالي';
+        const headerTitle = document.getElementById('hdr-lesson-title')?.innerText?.trim() || 'الدَّرْسُ الحَالِيُّ';
         const yearNum = document.getElementById('hdr-year-num')?.innerText?.trim() || (typeof RAW_YEAR !== 'undefined' ? String(RAW_YEAR) : '10');
-        const mapKey = document.getElementById('week-badge-map-part')?.innerText?.trim() || '';
+        const mapKey = document.getElementById('hdr-week-code')?.innerText?.trim() || `${typeof playWeek !== 'undefined' ? playWeek : 1}_${typeof activeViewSubj !== 'undefined' ? activeViewSubj : 1}`;
 
         const lessonTitle = defData?.learn?.introTitle
             ? String(defData.learn.introTitle).replace(/<[^>]*>/g, '').trim()
@@ -4778,7 +5120,7 @@
         if (Array.isArray(defData?.learn?.slides) && defData.learn.slides.length > 0) {
             compactSummary = defData.learn.slides
                 .slice(0, 4)
-                .map((s, i) => `(${i + 1}) ${String(s.text || '').replace(/<[^>]*>/g, '').slice(0, 140)}`)
+                .map((s, i) => `(${i + 1}) ${String(s.text || '').replace(/<[^>]*>/g, '').slice(0, 450)}`)
                 .join(' | ');
         } else {
             compactSummary = (document.getElementById('main-content')?.innerText?.trim() || '').slice(0, 450);
@@ -4962,6 +5304,7 @@
             if (isInitialGreeting && conv.length === 0) {
                 sessionMemoryMap.delete(activeKey);
             }
+            appendMessageBubble('teacher', 'تَعَذَّرَ الِاتِّصَالُ بِالمُعَلِّمِ الذَّكِيِّ حَالِيًّا؛ تَحَقَّقْ مِنِ اتِّصَالِ الإِنْتَرْنِتْ ثُمَّ أَعِدْ إِرْسَالَ سُؤَالِكَ.', false);
         } finally {
             isTutorBusy = false;
         }
@@ -5073,9 +5416,6 @@
 })();
 </script>
 <!-- ==================== [ نهاية وحدة المعلم المحاور الذكي لمرحلة عبد stage2.html ] ==================== -->
-
-
-
 
 
 
@@ -5308,7 +5648,7 @@
         }
 
         // Auto-bypass internal #welcome-screen when launched from student.html (?autostart=1) or teachers.html
-        const shouldAutoStart = (params.get('autostart') === '1') || isTeacher || Boolean(localStorage.getItem('al3lm_active_student_user'));
+        const shouldAutoStart = (typeof RAW_YEAR !== 'undefined' && RAW_YEAR === 1 && !isTeacher) ? false : ((params.get('autostart') === '1') || isTeacher || Boolean(localStorage.getItem('al3lm_active_student_user')));
         const ws = document.getElementById('welcome-screen');
         if (ws && shouldAutoStart) {
             ws.style.display = 'none';
@@ -5546,6 +5886,219 @@ body.is-installed-pwa .al3lm-orient-cycle-btn {
             document.addEventListener('click', onceLock, { once: true });
         }
     });
+})();
+</script>
+
+
+
+<script>
+(function initStage2KeyboardShortcuts() {
+    document.addEventListener('keydown', function(e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) {
+            if (e.key === 'Escape' && window.closeAiTutorModal) window.closeAiTutorModal();
+            return;
+        }
+        if (e.key === 'Escape') {
+            if (document.getElementById('ai-tutor-modal')?.classList.contains('open')) {
+                window.closeAiTutorModal();
+            } else if (document.getElementById('slide-lightbox-modal')?.classList.contains('open')) {
+                closeSlideLightbox();
+            } else if (document.getElementById('week-modal')?.style.display === 'flex') {
+                closeWeekModal();
+            }
+            return;
+        }
+        if (document.getElementById('ai-tutor-modal')?.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') {
+            const nb = document.getElementById('next-btn');
+            if (nb && !nb.disabled) handleNextClick();
+        } else if (e.key === 'ArrowRight') {
+            const pb = document.getElementById('prev-btn');
+            if (pb && !pb.disabled) handlePrevClick();
+        } else if (['1', '2', '3', '4', '١', '٢', '٣', '٤'].includes(e.key) && typeof globalStep !== 'undefined' && globalStep === 2) {
+            const idx = '1234'.indexOf(e.key) !== -1 ? '1234'.indexOf(e.key) : '١٢٣٤'.indexOf(e.key);
+            const optBtns = document.querySelectorAll('.quiz-options-grid .quiz-opt-btn:not(:disabled)');
+            if (optBtns[idx]) optBtns[idx].click();
+        }
+    });
+})();
+</script>
+
+
+<script>
+(function setupStage2SmartTooltips() {
+    const tooltipEl = document.getElementById('smart-tooltip');
+    const titleEl = document.getElementById('smart-tip-title');
+    const descEl = document.getElementById('smart-tip-desc');
+    if (!tooltipEl || !titleEl || !descEl) return;
+
+    const SHORT_SEAL_DOMAINS = {
+        1: 'المَنْطِقُ',
+        2: 'البَيَانُ',
+        3: 'التَّجْوِيدُ',
+        4: 'الرِّيَاضِيَّاتُ',
+        5: 'الرِّيَاضَةُ',
+        6: 'العُلُومُ',
+        7: 'الآدَابُ'
+    };
+
+    const STATIC_TIPS = {
+        'start-lesson-btn': { title: 'ابْدَأِ الرِّحْلَةَ', desc: 'الدُّخُولُ إِلَى دُرُوسِ مَرْحَلَةِ عَبْد.' },
+        'brand-home-link': { title: 'مَدْرَسَةُ العِلْمِ', desc: 'العَوْدَةُ إِلَى بَوَّابَةِ المَرَاحِلِ الرَّئِيسِيَّةِ.' },
+        'header-year-badge': { title: 'هُوِيَّةُ المَرْحَلَةِ', desc: 'مَرْحَلَةُ عَبْد وَالعُمُرُ الدِّرَاسِيُّ الحَالِيُّ.' },
+        'week-badge': { title: 'الخَرِيطَةُ الأَسَاسِيَّةُ', desc: 'فَتْحُ خَرِيطَةِ الدَّوَرَاتِ وَالوَحَدَاتِ وَالإِعْدَادَاتِ.' },
+        'prev-btn': { title: 'السَّابِقُ', desc: 'الرُّجُوعُ إِلَى الطَّوْرِ السَّابِقِ.' },
+        'next-btn': { title: 'التَّالِي', desc: 'الِانْتِقَالُ إِلَى الطَّوْرِ التَّالِي.' },
+        'dot-0': { title: 'المِحْوَرُ وَالهَدَفُ', desc: 'مَدْخَلُ الدَّرْسِ وَآيَتُهُ أَوْ غَايَتُهُ.' },
+        'dot-1': { title: 'العَرْضُ وَالمُطَالَعَةُ', desc: 'قِرَاءَةُ مَتْنِ الدَّرْسِ كَامِلاً بِتَأَمُّلٍ.' },
+        'dot-2': { title: 'مِيزَانُ الفَهْمِ', desc: 'الإِجَابَةُ عَنْ سُؤَالِ الِاسْتِيعَابِ.' },
+        'dot-3': { title: 'التَّطْبِيقُ العَمَلِيُّ', desc: 'تَحْوِيلُ العِلْمِ إِلَى عَمَلٍ وَإِتْمَامُ الخَتْمِ.' },
+        'ai-tutor-q-btn': { title: 'المُعَلِّمُ المُسَاعِدُ', desc: 'افْتَحْ نَافِذَةَ الحِوَارِ وَالسُّؤَالِ حَوْلَ الدَّرْسِ.' }
+    };
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function resolveSealLessonTitle(wNum, cyc, localUnit, s, ltr) {
+        let rawT = '';
+        if (window.curriculumData && window.curriculumData[RAW_YEAR] && window.curriculumData[RAW_YEAR][wNum]) {
+            const sObj = window.curriculumData[RAW_YEAR][wNum][s] || window.curriculumData[RAW_YEAR][wNum][String(s)];
+            if (sObj && sObj.learn && sObj.learn.introTitle) {
+                rawT = String(sObj.learn.introTitle);
+            }
+        }
+        if (!rawT && window.STAGE2_CURRICULA) {
+            const pack = window.STAGE2_CURRICULA[`Y${RAW_YEAR}_C${cyc}`];
+            const uObj = pack && Array.isArray(pack.units) ? pack.units[localUnit - 1] : null;
+            const sealObj = uObj && uObj.seals ? (uObj.seals[s] || uObj.seals[String(s)]) : null;
+            if (sealObj && sealObj.title) rawT = String(sealObj.title);
+        }
+        rawT = rawT.replace(/<[^>]*>/g, '').trim();
+        if (!rawT) {
+            rawT = `${(typeof SUBJ_TITLES !== 'undefined' && SUBJ_TITLES[s]) ? SUBJ_TITLES[s] : SHORT_SEAL_DOMAINS[s]} (${ltr})`;
+        }
+        return rawT;
+    }
+
+    function getTipInfo(target) {
+        let el = target;
+        while (el && el !== document.body && el !== document.documentElement) {
+            if (el.id && STATIC_TIPS[el.id]) return STATIC_TIPS[el.id];
+
+            if (el.id && /^btn-subj-[1-7]$/.test(el.id)) {
+                const s = parseInt(el.id.replace('btn-subj-', ''), 10);
+                const wNum = (typeof playWeek !== 'undefined' && playWeek) ? playWeek : 1;
+                const localUnit = ((wNum - 1) % 28) + 1;
+                const cyc = Math.max(1, Math.ceil(wNum / 28));
+                const ltr = (typeof STRICT_ABJAD_LETTERS !== 'undefined' && STRICT_ABJAD_LETTERS[localUnit - 1]) || 'أ';
+                const lessonTitle = resolveSealLessonTitle(wNum, cyc, localUnit, s, ltr);
+                return {
+                    title: (typeof SUBJ_TITLES !== 'undefined' && SUBJ_TITLES[s]) ? SUBJ_TITLES[s] : SHORT_SEAL_DOMAINS[s],
+                    desc: lessonTitle
+                };
+            }
+
+            if (el.id === 'cycle-exam-btn') {
+                const cyc = (typeof selectedMapCycle !== 'undefined' && selectedMapCycle) ? selectedMapCycle : 1;
+                return {
+                    title: `امْتِحَانُ الدَّوْرَةِ ${typeof toArDigits === 'function' ? toArDigits(cyc) : cyc}`,
+                    desc: 'اخْتِبَارٌ شَامِلٌ فِي حَصَادِ الوَحَدَاتِ الثَّمَانِي وَالعِشْرِينَ.'
+                };
+            }
+
+            if (el.classList && (el.classList.contains('week-btn-item') || el.classList.contains('week-wrapper'))) {
+                const wNum = parseInt(el.dataset.week || '0', 10) || 1;
+                const localUnit = parseInt(el.dataset.localUnit || '0', 10) || (((wNum - 1) % 28) + 1);
+                const cyc = parseInt(el.dataset.cycle || '0', 10) || Math.max(1, Math.ceil(wNum / 28));
+                const ltr = el.dataset.letter
+                    || el.querySelector('.week-btn-letter')?.innerText
+                    || ((typeof STRICT_ABJAD_LETTERS !== 'undefined' && STRICT_ABJAD_LETTERS[localUnit - 1]) ? STRICT_ABJAD_LETTERS[localUnit - 1] : 'أ');
+
+                const lines = [];
+                for (let s = 1; s <= 7; s++) {
+                    const lessonTitle = resolveSealLessonTitle(wNum, cyc, localUnit, s, ltr);
+                    const icoSvg = (typeof SUBJ_SVG_ICONS !== 'undefined' && SUBJ_SVG_ICONS[s]) ? SUBJ_SVG_ICONS[s] : toArDigits(s);
+                    const earnedStar = (typeof hasSubjStar === 'function' && hasSubjStar(wNum, s))
+                        ? '<span class="tip-seal-star">⭐</span>'
+                        : '';
+                    lines.push(
+                        `<div class="tip-seal-line">` +
+                            `<span class="tip-seal-ico">${icoSvg}</span>` +
+                            `<span class="tip-seal-domain">${SHORT_SEAL_DOMAINS[s]}:</span>` +
+                            `<span class="tip-seal-txt">${escapeHtml(lessonTitle)}</span>` +
+                            earnedStar +
+                        `</div>`
+                    );
+                }
+                const arW = typeof toArDigits === 'function' ? toArDigits(wNum) : wNum;
+                const arCyc = typeof toArDigits === 'function' ? toArDigits(cyc) : cyc;
+                return {
+                    title: `الدَّرْسُ (${arW}) • حَرْفُ (${ltr}) — الدَّوْرَةُ ${arCyc}`,
+                    htmlDesc: lines.join(''),
+                    isList: true
+                };
+            }
+            el = el.parentElement;
+        }
+        return null;
+    }
+
+    function positionTooltip(clientX, clientY) {
+        const pad = 10;
+        const rect = tooltipEl.getBoundingClientRect();
+        let x = clientX - (rect.width / 2);
+        let y = clientY + 18;
+        if (x < pad) x = pad;
+        if (x + rect.width > window.innerWidth - pad) x = window.innerWidth - rect.width - pad;
+        if (y + rect.height > window.innerHeight - pad) y = Math.max(pad, clientY - rect.height - 14);
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+    }
+
+    function showTipForEvent(target, clientX, clientY) {
+        const info = getTipInfo(target);
+        if (info) {
+            tooltipEl.classList.toggle('seals-list-mode', Boolean(info.isList));
+            titleEl.innerText = info.title;
+            if (info.htmlDesc) descEl.innerHTML = info.htmlDesc;
+            else descEl.innerText = info.desc || '';
+            tooltipEl.classList.add('visible');
+            positionTooltip(clientX, clientY);
+            return true;
+        }
+        tooltipEl.classList.remove('visible', 'seals-list-mode');
+        return false;
+    }
+
+    let touchTimer = null;
+
+    document.addEventListener('mouseover', function(e) {
+        showTipForEvent(e.target, e.clientX, e.clientY);
+    });
+
+    document.addEventListener('mousemove', function(e) {
+        if (tooltipEl.classList.contains('visible')) {
+            positionTooltip(e.clientX, e.clientY);
+        }
+    });
+
+    document.addEventListener('mousedown', function() {
+        tooltipEl.classList.remove('visible', 'seals-list-mode');
+    });
+
+    document.addEventListener('touchstart', function(e) {
+        clearTimeout(touchTimer);
+        const t = e.touches && e.touches[0];
+        if (t && showTipForEvent(e.target, t.clientX, t.clientY)) {
+            touchTimer = setTimeout(() => tooltipEl.classList.remove('visible', 'seals-list-mode'), 2400);
+        } else {
+            tooltipEl.classList.remove('visible', 'seals-list-mode');
+        }
+    }, { passive: true });
 })();
 </script>
 

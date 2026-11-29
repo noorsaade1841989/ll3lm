@@ -360,7 +360,7 @@ window.curriculumData[2] = {};
                             targetEmoji: shapeEmoji,
                             targetColor: colorHex,
                             items: [
-                                { emoji: shapeEmoji, speak: `أَحْسَنْتْ! ${shapeName} ${colorAdj}`, good: true, color: colorHex },
+                                { emoji: shapeEmoji, speak: `${shapeName} ${colorAdj}`, good: true, color: colorHex },
                                 { emoji: otherShapes[0].emoji, speak: otherShapes[0].name, good: false, color: otherColors[0].hex },
                                 { emoji: otherShapes[1].emoji, speak: otherShapes[1].name, good: false, color: otherColors[1].hex }
                             ]
@@ -392,7 +392,7 @@ window.curriculumData[2] = {};
                             targetEmoji: '🔊',
                             targetColor: '#f59e0b',
                             items: [
-                                { emoji: soundEmoji, speak: `مُمْتَازْ! ${s3Title}`, good: true, color: '#f59e0b' },
+                                { emoji: soundEmoji, speak: `${s3Title}`, good: true, color: '#f59e0b' },
                                 { emoji: '🪨', speak: 'حَجَرٌ صَامِتْ', good: false, color: '#64748b' },
                                 { emoji: '🪑', speak: 'كُرْسِيٌّ صَامِتْ', good: false, color: '#64748b' }
                             ]
@@ -426,8 +426,8 @@ window.curriculumData[2] = {};
                             needCount: needCount,
                             items: [
                                 { emoji: countEmoji, speak: 'وَاحِدْ!', good: true, color: '#8b5cf6' },
-                                { emoji: countEmoji, speak: 'اثْنَانْ! أَحْسَنْتْ!', good: true, color: '#8b5cf6' },
-                                { emoji: countEmoji, speak: 'مُمْتَازْ!', good: true, color: '#8b5cf6' }
+                                { emoji: countEmoji, speak: 'اثْنَانْ!', good: true, color: '#8b5cf6' },
+                                { emoji: countEmoji, speak: 'ثَلَاثَةْ!', good: true, color: '#8b5cf6' }
                             ]
                         }
                     }]
@@ -488,7 +488,7 @@ window.curriculumData[2] = {};
                             targetEmoji: '🧺',
                             targetColor: '#16a34a',
                             items: [
-                                { emoji: sciEmoji, speak: `مُمْتَازْ! ${s6Title}`, good: true, color: '#16a34a' },
+                                { emoji: sciEmoji, speak: `${s6Title}`, good: true, color: '#16a34a' },
                                 { emoji: '🪨', speak: 'لَا! هٰذَا حَجَرْ', good: false, color: '#64748b' },
                                 { emoji: '👟', speak: 'لَا! هٰذَا حِذَاءْ', good: false, color: '#64748b' }
                             ]
@@ -718,6 +718,9 @@ window.curriculumData[2] = {};
                         poppedCount++;
                     }
                     playRewardChimeSafe();
+                    if (poppedCount >= totalBubbles) {
+                        window._y2InteractiveCompleted = true;
+                    }
                     if (typeof speakText === 'function') {
                         speakText(it.speak || '', () => {
                             if (poppedCount >= totalBubbles) {
@@ -768,16 +771,17 @@ window.curriculumData[2] = {};
                 if (dotsBar) dotsBar.innerText = renderDots(currentDone, needed);
 
                 if (currentDone >= needed) {
+                    window._y2InteractiveCompleted = true;
                     row.querySelectorAll('.toddler-draggable-btn').forEach(b => { b.style.pointerEvents = 'none'; });
                 }
 
-                // النطق التسلسلي الدقيق في سلة العدّ بغضّ النظر عن أي عنصر ضغط عليه الطفل أولاً
+                // النطق التسلسلي الدقيق في سلة العدّ بدون عبارات «أحسنت» الآلية
                 let spokenFeedback = it.speak || '';
                 if (gameCfg.type === 'counter_basket') {
                     if (currentDone === 1) {
-                        spokenFeedback = (needed === 1) ? 'وَاحِدْ! أَحْسَنْتْ!' : 'وَاحِدْ!';
+                        spokenFeedback = 'وَاحِدْ!';
                     } else if (currentDone === 2) {
-                        spokenFeedback = 'اثْنَانْ! أَحْسَنْتْ!';
+                        spokenFeedback = 'اثْنَانْ!';
                     }
                 }
 
@@ -871,22 +875,19 @@ window.curriculumData[2] = {};
             const defData = (typeof getActiveCurriculumObj === 'function') ? getActiveCurriculumObj() : null;
             if (!defData) return;
 
-            if (globalStep === 0 && defData.learn?.introTTS && typeof speakText === 'function') {
-                speakText(defData.learn.introTTS, () => {
-                    if (typeof updateNavButtons === 'function') updateNavButtons(true);
-                    if (typeof showCenterAction === 'function') showCenterAction(() => handleNextClick(), false);
-                });
-            } else if (globalStep === 1) {
+            if (globalStep === 1) {
+                if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
                 buildToddlerPlaygroundDOM(defData);
                 const promptTTS = defData.learn?.slides?.[0]?.toddlerGame?.promptTTS;
                 if (promptTTS && typeof speakText === 'function') {
-                    speakText(promptTTS);
+                    speakText(promptTTS, () => {
+                        if (window._isAutoplayMode && typeof window.scheduleAutoplayAdvance === 'function') {
+                            window.scheduleAutoplayAdvance(2200);
+                        }
+                    });
+                } else if (window._isAutoplayMode && typeof window.scheduleAutoplayAdvance === 'function') {
+                    window.scheduleAutoplayAdvance(2200);
                 }
-            } else if (globalStep === 5 && defData.apply?.applyTTS && typeof speakText === 'function') {
-                speakText(defData.apply.applyTTS, () => {
-                    if (typeof updateNavButtons === 'function') updateNavButtons(true);
-                    if (typeof showCenterAction === 'function') showCenterAction(() => completeLesson(activeViewSubj), true);
-                });
             }
         };
 
@@ -905,7 +906,9 @@ window.curriculumData[2] = {};
         }
     }
 
-    if (document.readyState === 'loading') {
+    if (typeof window.renderCurrentStep === 'function') {
+        hookYear2SymbolicEngine();
+    } else if (document.readyState === 'loading') {
         window.addEventListener('DOMContentLoaded', hookYear2SymbolicEngine);
     } else {
         setTimeout(hookYear2SymbolicEngine, 0);

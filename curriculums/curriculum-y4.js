@@ -294,7 +294,8 @@ window.curriculumData[4] = {};
         const safeEmoji = emoji ? `<span class="y4-big-emoji">${emoji}</span>` : '';
         const safeChar  = bigChar ? `<span class="y4-big-letter ${toneCls}">${bigChar}</span>` : '';
         const safeWord  = singleWord ? `<span class="y4-single-word">${singleWord}</span>` : '';
-        return `<span class="y4-combo-box"><span class="y4-top-visual">${safeEmoji}${safeChar}</span>${safeWord}</span>`;
+        const ttsAttr   = String(singleWord || bigChar || '').replace(/"/g, '&quot;');
+        return `<span class="y4-combo-box" data-tts="${ttsAttr}"><span class="y4-top-visual">${safeEmoji}${safeChar}</span>${safeWord}</span>`;
     }
 
     Y4_WEEKS.forEach((row, idx) => {
@@ -326,7 +327,7 @@ window.curriculumData[4] = {};
         const rightPath = `assets/y4/rights/r${w}.jpg`;
 
         window.curriculumData[4][w] = {
-            // ١. القصص والمنطق: عنوان منهجي واضح + رمز وحرف وكلمة مفردة بصرياً + الحكاية صوتياً
+            // ١. القصص والمنطق: يسأل عن الخلق والمغزى دون كشف الجواب أو تمييز لون الخيار الصحيح
             1: {
                 learn: {
                     introTitle: s1Title,
@@ -353,20 +354,20 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: artPath,
-                        q: `${prophetSym} ${ltr}`,
-                        tts: `أَيْنَ رَمْزُ قِصَّةِ ${prophetWord} وَحَرْفُ ${ltr}؟`,
-                        focusWord: virtueWord,
+                        q: `مَا خُلُقُ قِصَّةِ ${prophetWord}؟`,
+                        tts: `مَا الخُلُقُ الجَمِيلُ فِي قِصَّةِ نَبِيِّ اللهِ ${prophetWord}؟`,
+                        focusWord: `${prophetWord} (${ltr})`,
                         options: [
                             { text: makeY4ComboHTML(prophetSym, ltr, virtueWord, 'tone-emerald'), correct: true },
-                            { text: makeY4ComboHTML(otherRow1[5], otherRow1[1], otherRow1[4], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow2[5], otherRow2[1], otherRow2[4], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow3[5], otherRow3[1], otherRow3[4], 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML(otherRow1[5], otherRow1[1], otherRow1[4], 'tone-emerald'), correct: false },
+                            { text: makeY4ComboHTML(otherRow2[5], otherRow2[1], otherRow2[4], 'tone-emerald'), correct: false },
+                            { text: makeY4ComboHTML(otherRow3[5], otherRow3[1], otherRow3[4], 'tone-emerald'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
                         { right: makeY4ComboHTML(prophetSym, ltr, prophetWord, 'tone-emerald'), left: makeY4ComboHTML('🌟', ltr, virtueWord, 'tone-amber') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML(otherRow1[5], otherRow1[1], otherRow1[4], 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML(otherRow1[5], otherRow1[1], otherRow1[4], 'tone-amber'),
                     giftBasket: {
                         prompt: `${prophetSym} ${virtueWord}`,
                         targetCount: 1,
@@ -384,7 +385,7 @@ window.curriculumData[4] = {};
                 }
             },
 
-            // ٢. العين والفن: لوحة تتبّع كتابة الحرف بالإصبع + كلمتان مفردتان متوافقتان
+            // ٢. العين والفن: يختار الكلمة والرمز اللذين يبدآن بحرف الدرس دون تمييز لوني مسبق
             2: {
                 learn: {
                     introTitle: s2Title,
@@ -410,20 +411,20 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: artPath,
-                        q: `👁️ ${ltr}`,
+                        q: `أَيْنَ الكَلِمَةُ الَّتِي تَبْدَأُ بِحَرْفِ (${ltr})؟`,
                         tts: `أَيْنَ الكَلِمَةُ الَّتِي تَبْدَأُ بِحَرْفِ ${ltr}؟`,
                         focusWord: ltr,
                         options: [
-                            { text: makeY4ComboHTML(letterSym, ltr, letterWord, 'tone-rose'), correct: true },
-                            { text: makeY4ComboHTML(otherRow1[10], otherRow1[1], otherRow1[9], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow2[10], otherRow2[1], otherRow2[9], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow3[10], otherRow3[1], otherRow3[9], 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML(letterSym, '', letterWord, 'tone-rose'), correct: true },
+                            { text: makeY4ComboHTML(otherRow1[10], '', otherRow1[9], 'tone-rose'), correct: false },
+                            { text: makeY4ComboHTML(otherRow2[10], '', otherRow2[9], 'tone-rose'), correct: false },
+                            { text: makeY4ComboHTML(otherRow3[10], '', otherRow3[9], 'tone-rose'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
                         { right: makeY4ComboHTML(letterSym, ltr, letterWord, 'tone-rose'), left: makeY4ComboHTML(secondSym, ltr, secondWord, 'tone-sky') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML(otherRow1[10], otherRow1[1], otherRow1[9], 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML(otherRow1[10], otherRow1[1], otherRow1[9], 'tone-sky'),
                     giftBasket: {
                         prompt: `✍️ ${ltr}`,
                         targetCount: 1,
@@ -441,7 +442,7 @@ window.curriculumData[4] = {};
                 }
             },
 
-            // ٣. الأذن والأصوات: تطابق صوتي ١٠٠٪ بين حركة الحرف والكلمتين والسؤال
+            // ٣. الأذن والأصوات: يميز الكلمة المطابقة لصوت الحرف بحركته دون طباعة الحرف المحرك على الخيارات
             3: {
                 learn: {
                     introTitle: s3Title,
@@ -466,20 +467,20 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: artPath,
-                        q: `🔊 ${soundGlyph}`,
-                        tts: `أَيْنَ نَسْمَعُ صَوْتَ ${soundGlyph}؟`,
-                        focusWord: soundGlyph,
+                        q: `أَيُّ كَلِمَةٍ تَبْدَأُ بِصَوْتِ (${soundGlyph})؟`,
+                        tts: `أَيُّ كَلِمَةٍ تَبْدَأُ بِصَوْتِ ${soundGlyph}؟`,
+                        focusWord: `🔊 ${soundGlyph}`,
                         options: [
-                            { text: makeY4ComboHTML(secondSym, soundGlyph, secondWord, 'tone-amber'), correct: true },
-                            { text: makeY4ComboHTML(otherRow1[12], otherRow1[13], otherRow1[11], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow2[12], otherRow2[13], otherRow2[11], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow3[12], otherRow3[13], otherRow3[11], 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML(secondSym, '', secondWord, 'tone-amber'), correct: true },
+                            { text: makeY4ComboHTML(otherRow1[12], '', otherRow1[11], 'tone-amber'), correct: false },
+                            { text: makeY4ComboHTML(otherRow2[12], '', otherRow2[11], 'tone-amber'), correct: false },
+                            { text: makeY4ComboHTML(otherRow3[12], '', otherRow3[11], 'tone-amber'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
                         { right: makeY4ComboHTML(letterSym, soundGlyph, letterWord, 'tone-amber'), left: makeY4ComboHTML(secondSym, soundGlyph, secondWord, 'tone-emerald') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML(otherRow2[10], otherRow2[13], otherRow2[9], 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML(otherRow2[10], otherRow2[13], otherRow2[9], 'tone-emerald'),
                     giftBasket: {
                         prompt: `🔊 ${soundGlyph}`,
                         targetCount: 1,
@@ -497,7 +498,7 @@ window.curriculumData[4] = {};
                 }
             },
 
-            // ٤. اليد والحساب: عدّ الرموز وتتبع كتابة الرقم (١..٩) بعنوان فريد لكل أسبوع
+            // ٤. اليد والحساب: يعدّ الرموز المعروضة ويختار العدد الصحيح دون كشفه في نص السؤال أو الصوت!
             4: {
                 learn: {
                     introTitle: s4Title,
@@ -521,22 +522,22 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: artPath,
-                        q: `✋ ${numObj.name}`,
-                        tts: `عُدَّ الرُّمُوزَ وَاخْتَرِ الرَّقْمَ ${numObj.name}.`,
+                        q: `عُدَّ الأَشْكَالَ وَاخْتَرِ العَدَدَ الصَّحِيحْ:`,
+                        tts: `عُدَّ الأَشْكَالَ أَمَامَكَ ثُمَّ اخْتَرِ العَدَدَ الصَّحِيحْ!`,
                         focusWord: repeatedTokens,
                         options: [
-                            { text: makeY4ComboHTML(countSym, numObj.glyph, numObj.name, 'tone-purple'), correct: true },
-                            { text: makeY4ComboHTML(countSym, nextNumObj.glyph, nextNumObj.name, 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(countSym, prevNumObj.glyph, prevNumObj.name, 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(countSym, fourthNumObj.glyph, fourthNumObj.name, 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML('', numObj.glyph, numObj.name, 'tone-purple'), correct: true },
+                            { text: makeY4ComboHTML('', nextNumObj.glyph, nextNumObj.name, 'tone-purple'), correct: false },
+                            { text: makeY4ComboHTML('', prevNumObj.glyph, prevNumObj.name, 'tone-purple'), correct: false },
+                            { text: makeY4ComboHTML('', fourthNumObj.glyph, fourthNumObj.name, 'tone-purple'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
-                        { right: repeatedTokens, left: makeY4ComboHTML('✋', numObj.glyph, numObj.name, 'tone-purple') }
+                        { right: `<span data-tts="عُدَّ الأَشْكَالْ">${repeatedTokens}</span>`, left: makeY4ComboHTML('✋', numObj.glyph, numObj.name, 'tone-purple') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML('✋', nextNumObj.glyph, nextNumObj.name, 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML('✋', nextNumObj.glyph, nextNumObj.name, 'tone-purple'),
                     giftBasket: {
-                        prompt: `✋ ${numObj.glyph} (${numObj.name})`,
+                        prompt: `✋ ${repeatedTokens}`,
                         targetCount: 1,
                         items: [
                             { emoji: countSym, label: `${numObj.glyph} ${numObj.name}`, good: true },
@@ -552,7 +553,7 @@ window.curriculumData[4] = {};
                 }
             },
 
-            // ٥. الرجلين والرياضة: عنوان حركي عصبي دقيق + كلمة مفردة بصرياً + شرح التمرين صوتياً
+            // ٥. الرجلين والرياضة: مشتتات حقيقية من تمارين الأسابيع الأخرى بنفس التنسيق اللوني بلا علامة ❌
             5: {
                 learn: {
                     introTitle: s5Title,
@@ -577,27 +578,27 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: sportPath,
-                        q: `👣 ${sportWord}`,
-                        tts: `أَيْنَ رَمْزُ تَمْرِينِ ${sportWord} وَالنَّشَاطْ؟`,
-                        focusWord: sportSym,
+                        q: `مَا مَهَارَةُ تَمْرِينِ (${s5Title})؟`,
+                        tts: `مَا مَهَارَةُ التَّمْرِينِ فِي دَرْسِ ${s5Title}؟`,
+                        focusWord: `🏃 ${s5Title}`,
                         options: [
-                            { text: makeY4ComboHTML(sportSym, '💪', sportWord, 'tone-emerald'), correct: true },
-                            { text: makeY4ComboHTML('🛋️', '💤', 'كَسَلْ', 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML('⚠️', '❌', 'تَهَوُّرْ', 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML('🥱', '❌', 'خُمُولْ', 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML(sportSym, '', sportWord, 'tone-emerald'), correct: true },
+                            { text: makeY4ComboHTML(otherRow1[19], '', otherRow1[18], 'tone-emerald'), correct: false },
+                            { text: makeY4ComboHTML(otherRow2[19], '', otherRow2[18], 'tone-emerald'), correct: false },
+                            { text: makeY4ComboHTML(otherRow3[19], '', otherRow3[18], 'tone-emerald'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
                         { right: makeY4ComboHTML(sportSym, '👣', sportWord, 'tone-emerald'), left: makeY4ComboHTML('⏳', '💪', 'صَبْرْ', 'tone-sky') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML('🛋️', '❌', 'كَسَلْ', 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML(otherRow1[19], '👣', otherRow1[18], 'tone-sky'),
                     giftBasket: {
-                        prompt: `${sportSym} ${sportWord}`,
+                        prompt: `${sportSym} ${s5Title}`,
                         targetCount: 1,
                         items: [
                             { emoji: sportSym, label: sportWord, good: true },
-                            { emoji: '🛋️', label: 'كَسَلْ', good: false },
-                            { emoji: '⚠️', label: 'تَهَوُّرْ', good: false }
+                            { emoji: otherRow1[19], label: otherRow1[18], good: false },
+                            { emoji: otherRow2[19], label: otherRow2[18], good: false }
                         ]
                     }
                 },
@@ -608,7 +609,7 @@ window.curriculumData[4] = {};
                 }
             },
 
-            // ٦. البطن والعلوم: عنوان علمي واضح + كلمة مفتاحية واحدة ورمزان بصرياً + الشرح العلمي الكامل صوتياً
+            // ٦. البطن والعلوم: يسأل بعنوان الظاهرة العلمية دون كشف الرموز أو الكلمة في نص السؤال
             6: {
                 learn: {
                     introTitle: s6Title,
@@ -633,27 +634,27 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: sciPath,
-                        q: `🔬 ${sciWord}`,
-                        tts: `أَيْنَ رَمْزُ دَرْسِ العُلُومِ: ${sciWord}؟`,
-                        focusWord: `${sciSym} ${sciTargetSym}`,
+                        q: `مَا رَمْزُ وَكَلِمَةُ دَرْسِ (${s6Title})؟`,
+                        tts: `اخْتَرِ الرَّمْزَ وَالكَلِمَةَ الصَّحِيحَةَ لِدَرْسِ ${s6Title}!`,
+                        focusWord: `🔬 ${s6Title}`,
                         options: [
                             { text: makeY4ComboHTML(sciSym, sciTargetSym, sciWord, 'tone-sky'), correct: true },
-                            { text: makeY4ComboHTML(otherRow1[23], otherRow1[24], otherRow1[22], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow2[23], otherRow2[24], otherRow2[22], 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML(otherRow3[23], otherRow3[24], otherRow3[22], 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML(otherRow1[23], otherRow1[24], otherRow1[22], 'tone-sky'), correct: false },
+                            { text: makeY4ComboHTML(otherRow2[23], otherRow2[24], otherRow2[22], 'tone-sky'), correct: false },
+                            { text: makeY4ComboHTML(otherRow3[23], otherRow3[24], otherRow3[22], 'tone-sky'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
                         { right: makeY4ComboHTML(sciSym, '🔬', sciWord, 'tone-sky'), left: makeY4ComboHTML(sciTargetSym, '✨', 'نَافِعْ', 'tone-emerald') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML('🚫', '❌', 'ضَارّْ', 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML(otherRow1[23], '🔬', otherRow1[22], 'tone-emerald'),
                     giftBasket: {
-                        prompt: `🔬 ${sciSym} ${sciWord}`,
+                        prompt: `🔬 ${s6Title}`,
                         targetCount: 1,
                         items: [
                             { emoji: sciSym, label: sciWord, good: true },
-                            { emoji: '🚫', label: 'تَلَوُّثْ', good: false },
-                            { emoji: '⚠️', label: 'إِسْرَافْ', good: false }
+                            { emoji: otherRow1[23], label: otherRow1[22], good: false },
+                            { emoji: otherRow2[23], label: otherRow2[22], good: false }
                         ]
                     }
                 },
@@ -664,7 +665,7 @@ window.curriculumData[4] = {};
                 }
             },
 
-            // ٧. الأدب والسلوك: عنوان تربوي معبّر + كلمة مفردة ورمز بصرياً + الموقف السلوكي صوتياً
+            // ٧. الأدب والسلوك: مشتتات متجانسة من آداب الأسابيع الأخرى بنفس اللون دون علامة ❌ الكاشفة
             7: {
                 learn: {
                     introTitle: s7Title,
@@ -689,27 +690,27 @@ window.curriculumData[4] = {};
                 play: {
                     questions: [{
                         img: rightPath,
-                        q: `💝 ${rightWord}`,
-                        tts: `أَيْنَ رَمْزُ السُّلُوكِ الطَّيِّبِ: ${rightWord}؟`,
-                        focusWord: rightSym,
+                        q: `مَا كَلِمَةُ الأَدَبِ فِي دَرْسِ (${s7Title})؟`,
+                        tts: `مَا الرَّمْزُ وَالكَلِمَةُ المُنَاسِبَةُ لِدَرْسِ ${s7Title}؟`,
+                        focusWord: `💝 ${s7Title}`,
                         options: [
-                            { text: makeY4ComboHTML(rightSym, '💝', rightWord, 'tone-emerald'), correct: true },
-                            { text: makeY4ComboHTML('💢', '❌', 'غَضَبْ', 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML('🚫', '❌', 'إِيذَاءْ', 'tone-slate'), correct: false },
-                            { text: makeY4ComboHTML('✋', '❌', 'فَوْضَى', 'tone-slate'), correct: false }
+                            { text: makeY4ComboHTML(rightSym, '', rightWord, 'tone-emerald'), correct: true },
+                            { text: makeY4ComboHTML(otherRow1[28], '', otherRow1[27], 'tone-emerald'), correct: false },
+                            { text: makeY4ComboHTML(otherRow2[28], '', otherRow2[27], 'tone-emerald'), correct: false },
+                            { text: makeY4ComboHTML(otherRow3[28], '', otherRow3[27], 'tone-emerald'), correct: false }
                         ]
                     }],
                     sadaqahPairs: [
                         { right: makeY4ComboHTML(rightSym, '💝', rightWord, 'tone-rose'), left: makeY4ComboHTML('🌟', '😊', 'مَحْبُوبْ', 'tone-emerald') }
                     ],
-                    sadaqahDecoy: makeY4ComboHTML('💢', '❌', 'غَضَبْ', 'tone-slate'),
+                    sadaqahDecoy: makeY4ComboHTML(otherRow1[28], '💝', otherRow1[27], 'tone-emerald'),
                     giftBasket: {
-                        prompt: `💝 ${rightSym} ${rightWord}`,
+                        prompt: `💝 ${s7Title}`,
                         targetCount: 1,
                         items: [
                             { emoji: rightSym, label: rightWord, good: true },
-                            { emoji: '💢', label: 'غَضَبْ', good: false },
-                            { emoji: '🚫', label: 'فَوْضَى', good: false }
+                            { emoji: otherRow1[28], label: otherRow1[27], good: false },
+                            { emoji: otherRow2[28], label: otherRow2[27], good: false }
                         ]
                     }
                 },
@@ -959,7 +960,7 @@ window.curriculumData[4] = {};
                         praisedOnce = true;
                         playChimeSafe();
                         if (typeof speakText === 'function') {
-                            speakText(cfg.mode === 'trace_number' ? `أَحْسَنْتْ! ${cfg.numName}` : `أَحْسَنْتْ! حَرْفُ ${cfg.traceTarget}`);
+                            speakText(cfg.mode === 'trace_number' ? `${cfg.numName}` : `حَرْفُ ${cfg.traceTarget}`);
                         }
                         if (typeof updateNavButtons === 'function') updateNavButtons(true);
                         if (typeof showCenterAction === 'function') showCenterAction(() => handleNextClick(), true);
@@ -1030,33 +1031,30 @@ window.curriculumData[4] = {};
             const defData = (typeof getActiveCurriculumObj === 'function') ? getActiveCurriculumObj() : null;
             if (!defData) return;
 
+            if (globalStep === 1 && window._stopActiveSlideAutoAndLine) {
+                window._stopActiveSlideAutoAndLine();
+            }
             enhanceY4CurrentStep(defData);
 
-            if (globalStep === 0 && defData.learn?.introTTS && typeof speakText === 'function') {
-                speakText(defData.learn.introTTS, () => {
-                    if (typeof updateNavButtons === 'function') updateNavButtons(true);
-                    if (typeof showCenterAction === 'function') showCenterAction(() => handleNextClick(), false);
-                });
-            } else if (globalStep === 1) {
+            if (globalStep === 1) {
                 const tts1 = defData.learn?.slides?.[0]?.tts;
                 if (tts1 && typeof speakText === 'function') {
                     speakText(tts1, () => {
                         if (typeof updateNavButtons === 'function') updateNavButtons(true);
+                        if (window._isAutoplayMode && typeof window.scheduleAutoplayAdvance === 'function') {
+                            window.scheduleAutoplayAdvance(2000);
+                        }
                     });
+                } else if (window._isAutoplayMode && typeof window.scheduleAutoplayAdvance === 'function') {
+                    window.scheduleAutoplayAdvance(2000);
                 }
-            } else if (globalStep === 2) {
-                const qTTS = defData.play?.questions?.[0]?.tts;
-                if (qTTS && typeof speakText === 'function') speakText(qTTS);
-            } else if (globalStep === 5 && defData.apply?.applyTTS && typeof speakText === 'function') {
-                speakText(defData.apply.applyTTS, () => {
-                    if (typeof updateNavButtons === 'function') updateNavButtons(true);
-                    if (typeof showCenterAction === 'function') showCenterAction(() => completeLesson(activeViewSubj), true);
-                });
             }
         };
     }
 
-    if (document.readyState === 'loading') {
+    if (typeof window.renderCurrentStep === 'function') {
+        hookYear4Engine();
+    } else if (document.readyState === 'loading') {
         window.addEventListener('DOMContentLoaded', hookYear4Engine);
     } else {
         setTimeout(hookYear4Engine, 0);
