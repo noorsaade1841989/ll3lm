@@ -4977,10 +4977,7 @@ window.Stage3LabEngine = (function() {
     document.querySelectorAll('.st-pill').forEach(pill => {
         pill.onclick = (e) => {
             e.stopPropagation();
-<<<<<<< HEAD
             stopStage3SlideSpeech();
-=======
->>>>>>> 05b7ffa1da5e185ddb3071268b1b2418a2e08603
             closeStationDropdownMenu();
             const st = parseInt(pill.dataset.st, 10);
             activeStation = st;
@@ -5112,25 +5109,11 @@ window.Stage3LabEngine = (function() {
     const stageKey = document.title.includes('صَاحِب') || window.location.pathname.includes('stage3') ? 'stage3'
                    : (document.title.includes('عبد') || window.location.pathname.includes('stage2') ? 'stage2' : 'stage1');
 
-<<<<<<< HEAD
     // 1. إيقاف القارئ الآلي دوماً عند كل دخول إلى ملف المرحلة
     SafeStore.set('tts_enabled_state', 'false');
     window.isTTSActive = false;
     if (typeof updateTTSButtonUI === 'function') {
         try { updateTTSButtonUI(); } catch (_) {}
-=======
-    // 1. Default TTS OFF in stage2 and stage3 unless explicitly turned on ('true')
-    if (stageKey === 'stage2' || stageKey === 'stage3') {
-        if (SafeStore.get('tts_enabled_state') === null) {
-            SafeStore.set('tts_enabled_state', 'false');
-        }
-        if (SafeStore.get('tts_enabled_state') !== 'true') {
-            window.isTTSActive = false;
-            if (typeof updateTTSButtonUI === 'function') {
-                try { updateTTSButtonUI(); } catch (_) {}
-            }
-        }
->>>>>>> 05b7ffa1da5e185ddb3071268b1b2418a2e08603
     }
 
     // 2. Stop All Audio helper + dedicated Stop button (⏹)
