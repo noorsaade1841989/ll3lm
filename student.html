@@ -1014,6 +1014,18 @@
 
     <script>
     (function initStudentPortal() {
+        // إسكات القارئ الآلي تلقائياً في كل مرة يمرّ بها التلميذ ببوابته الشخصية (دخولاً أو عودةً من الدرس)
+        function silenceStudentPortalTTS() {
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+            try {
+                localStorage.setItem('tts_enabled_state', 'false');
+                localStorage.removeItem('al3lm_explore_guest_mode');
+            } catch (_) {}
+        }
+        silenceStudentPortalTTS();
+        window.addEventListener('pageshow', silenceStudentPortalTTS);
+        window.addEventListener('pagehide', silenceStudentPortalTTS);
+
         const ABJAD = ['أ','ب','ج','د','هـ','و','ز','ح','ط','ي','ك','ل','م','ن','س','ع','ف','ص','ق','ر','ش','ت','ث','خ','ذ','ض','ظ','غ'];
         const STAGE_NAMES = { 1: 'مرحلة سيد', 2: 'مرحلة عبد', 3: 'مرحلة صاحب' };
         const S2_CYCLES = { 8: 1, 9: 1, 10: 1, 11: 1, 12: 2, 13: 2, 14: 2 };
@@ -1072,6 +1084,7 @@
                     Object.keys(stu.progress).forEach(k => {
                         if (typeof stu.progress[k] === 'string') localStorage.setItem(k, stu.progress[k]);
                     });
+                    silenceStudentPortalTTS();
                     if (Array.isArray(remote.lessonHistory) && remote.lessonHistory.length > (stu.lessonHistory || []).length) {
                         stu.lessonHistory = remote.lessonHistory;
                     }
@@ -1537,8 +1550,9 @@
             reader.readAsText(file);
         };
 
-        // إطلاق الدرس مباشرة بدون شاشة بدء مكررة
+        // إطلاق الدرس مباشرة بدون شاشة بدء مكررة (مع ضمان إيقاف القارئ الآلي عند الدخول)
         window.launchStudentLesson = function() {
+            silenceStudentPortalTTS();
             const yr = parseInt(stu.assignedYear, 10) || 1;
             const stg = Math.ceil(yr / 7);
             const branch = stu.schoolBranch || 'main';
@@ -1901,6 +1915,7 @@
         };
 
         window.openStudentYearFromFooter = function(targetYr) {
+            silenceStudentPortalTTS();
             const curY = parseInt(stu.assignedYear, 10) || 1;
             const doneList = Array.isArray(stu.completedYears) ? stu.completedYears : [];
             if (targetYr > curY && !doneList.includes(targetYr)) {

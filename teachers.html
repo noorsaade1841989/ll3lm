@@ -1076,6 +1076,18 @@
 	</div>
 
 	<script>
+		// إسكات القارئ الآلي تلقائياً في كل مرة يمرّ بها الأستاذ ببوابة المعلمين (دخولاً أو عودةً)
+		function silenceTeacherPortalTTS() {
+			try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+			try {
+				localStorage.setItem('tts_enabled_state', 'false');
+				localStorage.removeItem('al3lm_explore_guest_mode');
+			} catch (_) {}
+		}
+		silenceTeacherPortalTTS();
+		window.addEventListener('pageshow', silenceTeacherPortalTTS);
+		window.addEventListener('pagehide', silenceTeacherPortalTTS);
+
 		// ====================================================================
 		// ١. محرك التشفير المحلي وتوليد المعرّفات الفريدة للمدارس (ELM-XXXX)
 		// ====================================================================
@@ -1465,6 +1477,7 @@
 
 		// التوجيه المباشر الفوري إلى stage1.html و stage2.html و stage3.html دون أي عائق
 		function resolveAndNavigateStage(stageNum, yearNum, schoolId) {
+			silenceTeacherPortalTTS();
 			localStorage.setItem('al3lm_active_role', 'teacher');
 			const query = `?stage=${stageNum}&year=${yearNum}&school=${encodeURIComponent(schoolId || 'main')}&from=teachers&autostart=1`;
 			let targetFile = 'stage1.html';

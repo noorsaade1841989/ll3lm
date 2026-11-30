@@ -1645,8 +1645,8 @@
 
                 <div class="map-settings-drawer" id="map-settings-drawer">
                     <button type="button" id="tts-toggle" class="setting-glass-btn" onclick="toggleTTS()">
-                        <span id="tts-icon-span">🔊</span>
-                        <span id="tts-label-span">القارئ: مفعل</span>
+                        <span id="tts-icon-span">🔇</span>
+                        <span id="tts-label-span">القارئ: متوقف</span>
                     </button>
                     <button type="button" id="music-toggle" class="setting-glass-btn" onclick="toggleMusic()">
                         <span id="music-icon-span">🎵</span>
@@ -2159,13 +2159,19 @@
         }
 
         // ================= القارئ الآلي العربي الفصيح والمحكم لمرحلة عبد =================
-        // في مرحلة عبد: القارئ متوقف افتراضياً إلا إذا فعّله المتعلم ('true')، وعند تفعيله يقرأ المدخل ومتن الدرس فقط ويتوقف قبل الأسئلة
-        if (localStorage.getItem('tts_enabled_state') === null) {
+        // في مرحلة عبد: القارئ متوقف دوماً عند كل دخول للملف، ولا يعمل إلا إذا فعّله المتعلم من الإعدادات أو ضغط زر السماعة في السلايدات ليقرأ السلايد الحالي فقط ثم يسكت
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+        try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+        let isTTSActive = false;
+        window.addEventListener('pageshow', () => {
+            isTTSActive = false;
             try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
-        }
-        let isTTSActive = (function() {
-            try { return localStorage.getItem('tts_enabled_state') === 'true'; } catch (_) { return false; }
-        })();
+            try { if (typeof stopAllSpeech === 'function') stopAllSpeech(); } catch (_) {}
+            if (typeof updateTTSButtonUI === 'function') updateTTSButtonUI();
+        });
+        window.addEventListener('pagehide', () => {
+            try { if (typeof stopAllSpeech === 'function') stopAllSpeech(); } catch (_) {}
+        });
         window._questionReadCompleted = true;
         window._isSpeakingMainQuestion = false;
         let _ttsSessionCounter = 0;
@@ -2206,6 +2212,11 @@
             }
             window._isSpeakingMainQuestion = false;
             window._questionReadCompleted = true;
+            document.querySelectorAll('.glass-audio-btn.is-speaking').forEach(btn => {
+                btn.classList.remove('is-speaking');
+                btn.innerHTML = '🔊';
+                btn.title = 'قراءة هذه الشريحة';
+            });
         }
 
         function toggleTTS() {
@@ -2240,9 +2251,8 @@
             clean = clean.replace(/\(\s*[٠-٩\d]+\s*:\s*[٠-٩\d]+\s*[–\-]\s*[٠-٩\d]+[^)]*\)/g, ' ');
             clean = clean.replace(/\(\s*[٠-٩\d]+\s*:\s*[٠-٩\d]+\s+مَعَ[^)]*\)/g, ' ');
 
-            // ٤. تحويل رموز التصلية والترضي قبل إزالة الأقواس!
-            clean = clean.replace(/\(\s*ع[\u064B-\u0652ـ]*\s*\)/g, ' عَلَيْهِ السَّلَامُ ');
-            clean = clean.replace(/\(\s*(?:ص[\u064B-\u0652ـ]*|صلعم)\s*\)/g, ' صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ ');
+            // ٤. قراءة النص المكتوب كما هو دون توسيع اختصارات مثل (ع) أو (ص)
+            clean = clean.replace(/\(\s*(?:ع|ص)[\u064B-\u0652ـ]*\s*\)/g, ' ');
             clean = clean.replace(/ﷺ/g, ' صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ ');
             clean = clean.replace(/ﷻ/g, ' جَلَّ جَلَالُهُ ');
 
@@ -2523,9 +2533,15 @@
         let selectedMapCycle = getCycleFromGlobalWeek(playWeek);
         let playMaxSubj = actualSubj;
         let activeViewSubj = actualSubj;
-        let isReviewMode = false;
+        let isReviewMode = urlParams.get('review') === '1';
         let isCycleExamActive = false;
-        let isFreeExplore = localStorage.getItem(`free_explore_${SAVE_KEY}`) === 'true';
+        const isGuestExploreFromIndex = (urlParams.get('explore') === '1') || (urlParams.get('from') === 'index' && localStorage.getItem('al3lm_explore_guest_mode') === '1');
+        let isFreeExplore = isGuestExploreFromIndex || (localStorage.getItem(`free_explore_${SAVE_KEY}`) === 'true');
+        if (isFreeExplore) {
+            playMaxSubj = 7;
+            isTTSActive = false;
+            try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+        }
         const EDIT_OWNER = localStorage.getItem('edit_mode_owner') || 'main';
         let isSecretEditMode = (localStorage.getItem('school_edit_mode') === 'true') && (EDIT_OWNER === ACTIVE_SCHOOL_BRANCH);
 
@@ -2696,6 +2712,12 @@
         function toggleFreeExplore() {
             isFreeExplore = !isFreeExplore;
             localStorage.setItem(`free_explore_${SAVE_KEY}`, isFreeExplore);
+            // إسكات القارئ الآلي فوراً عند اختيار وضع الاستكشاف عبر إعدادات الخريطة
+            isTTSActive = false;
+            try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+            stopAllSpeech();
+            updateTTSButtonUI();
+
             playMaxSubj = (isFreeExplore || isSecretEditMode) ? 7 : (playWeek < actualWeek ? 7 : actualSubj);
             updateFreeExploreUI();
             buildWeekGrid();
@@ -4065,7 +4087,7 @@
 
                     let textBox = document.createElement('div'); textBox.className = 'slider-text-box';
                     let textContent = document.createElement('div'); textContent.className = 'slider-text-content'; textContent.dataset.editField = 'slide_text';
-                    let soundIcon = document.createElement('div'); soundIcon.innerHTML = '🔊'; soundIcon.className = 'glass-audio-btn';
+                    let soundIcon = document.createElement('div'); soundIcon.innerHTML = '🔊'; soundIcon.className = 'glass-audio-btn'; soundIcon.title = 'قراءة هذه الشريحة / إيقاف';
                     textBox.appendChild(textContent); textBox.appendChild(soundIcon);
 
                     let slideRunId = 0;
@@ -4186,8 +4208,19 @@
                     };
                     soundIcon.onclick = (e) => {
                         e.stopPropagation();
+                        if (soundIcon.classList.contains('is-speaking') || window._isSpeakingMainQuestion || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+                            stopAllSpeech();
+                            return;
+                        }
                         let s = slides[currentSlide];
-                        speakText(s.tts || s.text, null, null, { forceSpeak: true });
+                        soundIcon.classList.add('is-speaking');
+                        soundIcon.innerHTML = '⏹';
+                        soundIcon.title = 'إيقاف قراءة الشريحة';
+                        speakText(s.tts || s.text, () => {
+                            soundIcon.classList.remove('is-speaking');
+                            soundIcon.innerHTML = '🔊';
+                            soundIcon.title = 'قراءة هذه الشريحة';
+                        }, null, { forceSpeak: true });
                     };
 
                     imgBox.appendChild(imgEl);
@@ -5472,17 +5505,11 @@
     const stageKey = document.title.includes('صَاحِب') || window.location.pathname.includes('stage3') ? 'stage3'
                    : (document.title.includes('عبد') || window.location.pathname.includes('stage2') ? 'stage2' : 'stage1');
 
-    // 1. Default TTS OFF in stage2 and stage3 unless explicitly turned on ('true')
-    if (stageKey === 'stage2' || stageKey === 'stage3') {
-        if (localStorage.getItem('tts_enabled_state') === null) {
-            localStorage.setItem('tts_enabled_state', 'false');
-        }
-        if (localStorage.getItem('tts_enabled_state') !== 'true') {
-            window.isTTSActive = false;
-            if (typeof updateTTSButtonUI === 'function') {
-                try { updateTTSButtonUI(); } catch (_) {}
-            }
-        }
+    // 1. إيقاف القارئ الآلي دوماً عند كل دخول إلى ملف المرحلة
+    try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+    window.isTTSActive = false;
+    if (typeof updateTTSButtonUI === 'function') {
+        try { updateTTSButtonUI(); } catch (_) {}
     }
 
     // 2. Stop All Audio helper + dedicated Stop button (⏹)
@@ -5517,7 +5544,7 @@
     }
 
     function scanAndInjectStopButtons() {
-        document.querySelectorAll('.glass-audio-btn, .tutor-speak-mini').forEach(ensureStopButtonBeside);
+        document.querySelectorAll('.tutor-speak-mini').forEach(ensureStopButtonBeside);
         const tutorBox = document.getElementById('embedded-tutor-box');
         if (tutorBox && !tutorBox.querySelector('.al3lm-tutor-top-stop')) {
             const hdr = tutorBox.querySelector('.embedded-tutor-hdr');
@@ -5637,18 +5664,19 @@
         mo.observe(document.body, { childList: true, subtree: true });
         scanAndInjectStopButtons();
 
+        const isGuestExplorePortal = (params.get('explore') === '1') || (!isTeacher && !localStorage.getItem('al3lm_active_student_user'));
         const homeLink = document.getElementById('header-year-badge') || document.getElementById('home-identity-capsule');
         if (homeLink) {
-            homeLink.href = isTeacher ? 'teachers.html' : 'student.html';
-            homeLink.title = isTeacher ? 'العودة إلى بوابة المعلمين' : 'العودة إلى بوابة التلميذ وسجل العلامات';
+            homeLink.href = isTeacher ? 'teachers.html' : (isGuestExplorePortal ? 'index.html' : 'student.html');
+            homeLink.title = isTeacher ? 'العودة إلى بوابة المعلمين' : (isGuestExplorePortal ? 'العودة إلى الصفحة الرئيسية — مدرسة العلم' : 'العودة إلى بوابة التلميذ وسجل العلامات');
             homeLink.addEventListener('click', () => {
                 window.stopAllAl3lmAudio();
                 window.syncAl3lmStudentProgressSnapshot();
             });
         }
 
-        // Auto-bypass internal #welcome-screen when launched from student.html (?autostart=1) or teachers.html
-        const shouldAutoStart = (typeof RAW_YEAR !== 'undefined' && RAW_YEAR === 1 && !isTeacher) ? false : ((params.get('autostart') === '1') || isTeacher || Boolean(localStorage.getItem('al3lm_active_student_user')));
+        // Auto-bypass internal #welcome-screen when launched from student.html (?autostart=1), teachers.html, or guest explore
+        const shouldAutoStart = (typeof RAW_YEAR !== 'undefined' && RAW_YEAR === 1 && !isTeacher) ? false : ((params.get('autostart') === '1') || (params.get('explore') === '1') || isTeacher || Boolean(localStorage.getItem('al3lm_active_student_user')));
         const ws = document.getElementById('welcome-screen');
         if (ws && shouldAutoStart) {
             ws.style.display = 'none';

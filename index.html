@@ -20,7 +20,7 @@
     (function autoRefreshWebOnly() {
         if (window.__AL3LM_IS_LOCAL) return;
         try {
-            var VER = 'al3lm_layout_v22';
+            var VER = 'al3lm_layout_v23';
             if (localStorage.getItem('al3lm_ui_cache_ver') !== VER) {
                 localStorage.setItem('al3lm_ui_cache_ver', VER);
                 if ('caches' in window) {
@@ -1106,8 +1106,8 @@
 
         .install-three-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
         }
         .install-choice-card {
             background: rgba(15, 23, 42, 0.78);
@@ -1481,31 +1481,25 @@
 
     </div>
 
-    <!-- ================= نافذة الخيارات الثلاثة لتثبيت وتحميل المنصة ================= -->
+    <!-- ================= نافذة طريقتَي تثبيت وتحميل المنصة (مجلد الحاسوب الكامل + الويب) ================= -->
     <div class="clean-modal-backdrop" id="install-choices-modal" onclick="if(event.target===this) this.classList.remove('open')">
         <div class="clean-modal-shell" onclick="event.stopPropagation()">
             <button type="button" class="clean-modal-close" onclick="document.getElementById('install-choices-modal').classList.remove('open')">&times;</button>
             <div class="clean-modal-hdr">
                 <h3>📲 تثبيت وتحميل «مدرسة العلم»</h3>
-                <p>اختر الطريقة المناسبة لجهازك (نسخة محلية تعمل بدون إنترنت، أو تطبيق ويب فوري):</p>
+                <p>اختر الطريقة المناسبة لجهازك (تحميل المجلد الكامل للحاسوب، أو تثبيت تطبيق الويب الفوري):</p>
             </div>
             <div class="install-three-grid">
-                <div class="install-choice-card" id="choice-card-android">
-                    <span class="choice-tag" id="tag-android">أندرويد محلي</span>
-                    <div class="choice-title">🤖 تحميل محلي للأندرويد</div>
-                    <p class="choice-desc">ملف تثبيت مستقل (APK) للهواتف والأجهزة اللوحية يعمل بدون إنترنت ويمكن إرساله للآخرين مباشرةً.</p>
-                    <button type="button" class="choice-btn" onclick="startDownloadChoice('android')">تحميل نسخة الأندرويد</button>
-                </div>
                 <div class="install-choice-card" id="choice-card-pc">
-                    <span class="choice-tag" id="tag-pc">حاسوب وشبكة محلية</span>
-                    <div class="choice-title">💻 تحميل محلي للحاسوب</div>
-                    <p class="choice-desc">الحزمة الكاملة للحاسوب والفلاشة؛ تعمل بدون إنترنت وتتيح بث المنصة في المدرسة عبر الشبكة المحلية (LAN).</p>
-                    <button type="button" class="choice-btn" onclick="startDownloadChoice('pc')">تحميل حزمة الحاسوب</button>
+                    <span class="choice-tag" id="tag-pc">حاسوب وفلاشة (مجلد كامل)</span>
+                    <div class="choice-title">💻 تحميل المجلد الكامل للحاسوب</div>
+                    <p class="choice-desc">تنزيل مجلد المنصة كاملاً بصيغة (ZIP) شاملاً جميع الملفات والمراحل؛ فكّ الضغط وافتح ملف <strong>index.html</strong> مباشرةً ليعمل على حاسوبك بدون إنترنت (مع دعم البث عبر الشبكة المحلية LAN).</p>
+                    <button type="button" class="choice-btn" id="pc-folder-download-btn" onclick="startDownloadChoice('pc')">تحميل المجلد الكامل (ZIP)</button>
                 </div>
                 <div class="install-choice-card" id="choice-card-web">
-                    <span class="choice-tag" id="tag-web">ويب وأجهزة Apple</span>
-                    <div class="choice-title">🌐 البقاء على الويب (PWA)</div>
-                    <p class="choice-desc">تثبيت أيقونة الموقع الفورية على iPhone و iPad والمتصفحات لاستخدام المنصة عبر الإنترنت متى احتجتها.</p>
+                    <span class="choice-tag" id="tag-web">للهواتف والأجهزة اللوحية والمتصفحات</span>
+                    <div class="choice-title">🌐 تثبيت تطبيق الويب (PWA)</div>
+                    <p class="choice-desc">الطريقة الفورية لجميع هواتف أندرويد و iPhone و iPad والمتصفحات؛ تثبّت أيقونة «مدرسة العلم» مباشرةً على شاشتك الرئيسية بملء الشاشة.</p>
                     <button type="button" class="choice-btn" onclick="triggerInstallApp()">تثبيت تطبيق الويب</button>
                 </div>
             </div>
@@ -1524,7 +1518,7 @@
             <div class="guide-tabs-row">
                 <button type="button" class="guide-tab-pill active" id="gtab-btn-1" onclick="switchCleanGuide(1)">🌟 ١. المراحل والاستكشاف</button>
                 <button type="button" class="guide-tab-pill" id="gtab-btn-2" onclick="switchCleanGuide(2)">🔑 ٢. حساب التلميذ والمعلم</button>
-                <button type="button" class="guide-tab-pill" id="gtab-btn-3" onclick="switchCleanGuide(3)">📲 ٣. النسخ الثلاث والمحلية</button>
+                <button type="button" class="guide-tab-pill" id="gtab-btn-3" onclick="switchCleanGuide(3)">📲 ٣. التثبيت والمجلد المحلي</button>
             </div>
             <div class="guide-tab-pane active" id="gtab-pane-1">
                 <div class="guide-block">
@@ -1552,11 +1546,10 @@
             </div>
             <div class="guide-tab-pane" id="gtab-pane-3">
                 <div class="guide-block">
-                    <h4>📲 الفرق بين طرق التحميل الثلاث</h4>
+                    <h4>📲 الفرق بين طريقتَي التثبيت والتحميل</h4>
                     <ul>
-                        <li><strong>نسخة الأندرويد (APK):</strong> تطبيق محلي مستقل للهواتف يعمل بلا إنترنت.</li>
-                        <li><strong>حزمة الحاسوب المحلية:</strong> مجلد كامل يعمل بلا إنترنت على الحاسوب أو الفلاشة؛ وعند تشغيله عبر ملف <code>تشغيل_المدرسة_محليا.bat</code> يفعّل تلقائياً داخل قائمة الدائرة خيارَي <strong>المشاركة عبر الشبكة المحلية (LAN)</strong> و<strong>فحص التحديث بالطلب</strong>.</li>
-                        <li><strong>تطبيق الويب (PWA):</strong> مثالي لأجهزة Apple والمتصفحات لمن يستخدم الإنترنت.</li>
+                        <li><strong>المجلد الكامل للحاسوب (ZIP):</strong> ينزّل مجلد المنصة كاملاً بجميع ملفاته ومراحله على الحاسوب أو الفلاشة؛ يكفي فكّ الضغط وفتح ملف <code>index.html</code> ليعمل مباشرةً بلا إنترنت، وعند تشغيله عبر ملف <code>تشغيل_المدرسة_محليا.bat</code> يفعّل تلقائياً داخل قائمة الدائرة خيارَي <strong>المشاركة عبر الشبكة المحلية (LAN)</strong> و<strong>فحص التحديث بالطلب</strong>.</li>
+                        <li><strong>تطبيق الويب الفوري (PWA):</strong> الطريقة الموحّدة لجميع الهواتف (أندرويد و iPhone و iPad) والمتصفحات لتثبيت أيقونة المنصة على الشاشة الرئيسية بضغطة واحدة.</li>
                     </ul>
                 </div>
             </div>
@@ -1858,10 +1851,48 @@
     <script>
     (function initAl3lmGateway() {
         const REMOTE_WEB_ORIGIN = 'https://al-3lm.org';
-        const DOWNLOAD_URLS = {
-            android: 'https://github.com/Noursaded1841989/al-3lm/releases/latest/download/al-3lm.apk',
-            pc: 'https://github.com/Noursaded1841989/al-3lm/releases/latest/download/Al3lm_Local_App.exe'
-        };
+        const GITHUB_OWNER = 'noorsaade1841989';
+        const DEFAULT_PC_FOLDER_ZIP = 'https://github.com/noorsaade1841989/al-3lm/archive/refs/heads/main.zip';
+        let _resolvedPcFolderZipUrl = null;
+        let _resolvingPcZipPromise = null;
+
+        async function resolvePcFolderZipUrl() {
+            if (_resolvedPcFolderZipUrl) return _resolvedPcFolderZipUrl;
+            if (_resolvingPcZipPromise) return _resolvingPcZipPromise;
+            _resolvingPcZipPromise = (async function() {
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+                try {
+                    const res = await fetch('https://api.github.com/users/' + GITHUB_OWNER + '/repos?per_page=100&sort=pushed', {
+                        headers: { 'Accept': 'application/vnd.github+json' },
+                        signal: ctrl ? ctrl.signal : undefined
+                    });
+                    if (res && res.ok) {
+                        const repos = await res.json();
+                        if (Array.isArray(repos) && repos.length > 0) {
+                            const nonForks = repos.filter(r => r && !r.fork);
+                            const pool = nonForks.length ? nonForks : repos;
+                            const best = pool.find(r => /al-3lm\.org/i.test(String(r.homepage || '')))
+                                      || pool.find(r => /^(al-3lm|al-3lm\.org|al3lm)$/i.test(String(r.name || '')))
+                                      || pool.find(r => /3lm|ilm|school|madras/i.test(String(r.name || '') + ' ' + String(r.description || '')))
+                                      || pool.find(r => r.has_pages)
+                                      || pool[0];
+                            if (best && best.full_name) {
+                                const branch = best.default_branch || 'main';
+                                _resolvedPcFolderZipUrl = 'https://github.com/' + best.full_name + '/archive/refs/heads/' + encodeURIComponent(branch) + '.zip';
+                                return _resolvedPcFolderZipUrl;
+                            }
+                        }
+                    }
+                } catch (_) {
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+                _resolvedPcFolderZipUrl = DEFAULT_PC_FOLDER_ZIP;
+                return _resolvedPcFolderZipUrl;
+            })();
+            return _resolvingPcZipPromise;
+        }
 
         const CLOUD_SYNC_API = localStorage.getItem('al3lm_sync_api_url')
                             || localStorage.getItem('al3lm_tutor_worker_url')
@@ -1896,26 +1927,42 @@
             }
         });
 
-        // نافذة خيارات التثبيت الثلاثة
+        // نافذة طريقتَي التثبيت والتحميل (المجلد الكامل للحاسوب + تطبيق الويب الفوري)
         window.openInstallChoicesModal = function() {
             const ua = navigator.userAgent || '';
-            const isAndroid = /android/i.test(ua);
-            const isIOS = /iphone|ipad|ipod/i.test(ua);
-            document.getElementById('choice-card-android')?.classList.toggle('recommended', isAndroid);
-            document.getElementById('choice-card-web')?.classList.toggle('recommended', isIOS);
-            document.getElementById('choice-card-pc')?.classList.toggle('recommended', !isAndroid && !isIOS);
-            document.getElementById('install-choice-status').textContent = '';
+            const isMobileOrTablet = /android|iphone|ipad|ipod|mobile/i.test(ua);
+            document.getElementById('choice-card-web')?.classList.toggle('recommended', isMobileOrTablet);
+            document.getElementById('choice-card-pc')?.classList.toggle('recommended', !isMobileOrTablet);
+            const st = document.getElementById('install-choice-status');
+            if (st) st.textContent = '';
             document.getElementById('install-choices-modal')?.classList.add('open');
+            resolvePcFolderZipUrl();
         };
 
-        window.startDownloadChoice = function(type) {
+        window.startDownloadChoice = async function(type) {
+            if (type !== 'pc') {
+                if (typeof window.triggerInstallApp === 'function') window.triggerInstallApp();
+                return;
+            }
             const st = document.getElementById('install-choice-status');
-            if (type === 'android') {
-                window.open(DOWNLOAD_URLS.android, '_blank');
-                if (st) st.textContent = '📲 تم فتح رابط تنزيل تطبيق الأندرويد المحلي (APK).';
-            } else if (type === 'pc') {
-                window.open(DOWNLOAD_URLS.pc, '_blank');
-                if (st) st.textContent = '💻 جاري تنزيل حزمة الحاسوب المحلية؛ بعد فك الضغط شغّل (تشغيل_المدرسة_محليا.bat) للعمل والمشاركة بلا إنترنت.';
+            const btn = document.getElementById('pc-folder-download-btn');
+            if (btn) btn.disabled = true;
+            if (st) st.textContent = '⏳ جاري تجهيز رابط المجلد الكامل للمنصة (ZIP)...';
+            try {
+                const zipUrl = await resolvePcFolderZipUrl();
+                const dlLink = document.createElement('a');
+                dlLink.href = zipUrl;
+                dlLink.rel = 'noopener noreferrer';
+                dlLink.style.display = 'none';
+                document.body.appendChild(dlLink);
+                dlLink.click();
+                setTimeout(() => { try { dlLink.remove(); } catch (_) {} }, 1200);
+                if (st) {
+                    st.innerHTML = '💻 بدأ تنزيل المجلد الكامل (ZIP)؛ بعد اكتمال التنزيل فكّ الضغط وافتح ملف <strong>index.html</strong> مباشرةً. '
+                        + '<a href="' + zipUrl + '" style="color:#fef08a;text-decoration:underline;margin-right:6px;">اضغط هنا إذا لم يبدأ التنزيل تلقائياً</a>';
+                }
+            } finally {
+                if (btn) btn.disabled = false;
             }
         };
 
@@ -2782,6 +2829,7 @@
 
         window.closePromoLightbox = function() {
             clearInterval(_promoResizeTimer);
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
             const modal = document.getElementById('promo-lightbox-modal');
             const box = document.getElementById('promo-iframe-container');
             if (box) box.innerHTML = '';
@@ -2825,8 +2873,21 @@
         }
     })();
 
+    // إسكات القارئ الآلي دوماً عند المرور بالبوابة الرئيسية أو اختيار وضع الاستكشاف
+    window.silenceAl3lmTTSFromIndex = function() {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+        try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+    };
+    window.silenceAl3lmTTSFromIndex();
+    window.addEventListener('pageshow', window.silenceAl3lmTTSFromIndex);
+    window.addEventListener('pagehide', function() {
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+    });
+
     window.launchGuestExplore = function(ev, stg, yr) {
         if (ev) ev.preventDefault();
+        window.silenceAl3lmTTSFromIndex();
+        localStorage.setItem('tts_enabled_state', 'false');
         localStorage.setItem('al3lm_explore_guest_mode', '1');
         localStorage.setItem('school_edit_mode', 'false');
         localStorage.removeItem('edit_mode_owner');

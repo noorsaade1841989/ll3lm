@@ -746,6 +746,48 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+            user-select: none;
+        }
+        .glass-audio-btn.is-speaking {
+            background: #ffe4e6;
+            border-color: #f43f5e;
+            color: #be123c;
+            box-shadow: 0 0 12px rgba(244, 63, 94, 0.45);
+            transform: scale(1.06);
+        }
+        .al3lm-q-reader-btn {
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            border: 2.5px solid #0284c7;
+            color: #0369a1;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.18rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+            user-select: none;
+        }
+        .al3lm-q-reader-btn:hover {
+            transform: scale(1.08);
+        }
+        .al3lm-q-reader-btn.is-reading {
+            background: linear-gradient(135deg, #ffe4e6, #fecdd3);
+            border-color: #e11d48;
+            color: #be123c;
+            box-shadow: 0 0 14px rgba(225, 29, 72, 0.45);
+        }
+        .q-opt-speaking-now {
+            outline: 4px solid #f59e0b !important;
+            outline-offset: 2px !important;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.65) !important;
+            transform: scale(1.03) !important;
+            transition: transform 0.18s ease, box-shadow 0.18s ease !important;
         }
         .slider-tts-controls {
             display: flex;
@@ -1651,8 +1693,8 @@
                         📱 الاتجاه: 🔄 تلقائي (حر)
                     </button>
                     <button type="button" id="tts-toggle" class="setting-glass-btn" onclick="toggleTTS()">
-                        <span id="tts-icon-span">🔊</span>
-                        <span id="tts-label-span">القارئ: مفعل</span>
+                        <span id="tts-icon-span">🔇</span>
+                        <span id="tts-label-span">القارئ: متوقف</span>
                     </button>
 
                     <button type="button" id="music-toggle" class="setting-glass-btn" onclick="toggleMusic()">
@@ -2061,8 +2103,20 @@
             } catch (e) {}
         }
 
-        // ================= ٢. القارئ الآلي الذكي (إصلاح التاء المربوطة + قفل الخيارات حتى ينتهي السؤال) =================
-        let isTTSActive = localStorage.getItem('tts_enabled_state') !== 'false';
+        // ================= ٢. القارئ الآلي الذكي (متوقف افتراضياً عند كل دخول للدروس إلا بطلب المستخدم أو زر التلقائي أو زر السؤال/الشريحة) =================
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+        try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+        let isTTSActive = false;
+        window.addEventListener('pageshow', () => {
+            isTTSActive = false;
+            try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+            if (typeof updateTTSButtonUI === 'function') updateTTSButtonUI();
+        });
+        window.addEventListener('pagehide', () => {
+            if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader();
+            try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+        });
         window._questionReadCompleted = false;
         window._isSpeakingMainQuestion = false;
         let _questionGuardTimer = null;
@@ -2090,6 +2144,7 @@
             isTTSActive = !isTTSActive;
             localStorage.setItem('tts_enabled_state', isTTSActive ? 'true' : 'false');
             if (!isTTSActive) {
+                if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader();
                 if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 document.getElementById('custom-audio').pause();
@@ -2240,10 +2295,11 @@
             }
 
             let processedText = preprocessTTS(text);
-            if (!isTTSActive || !processedText) {
+            const allowVoiceNow = isTTSActive || Boolean(window._isAutoplayMode) || Boolean(options && options.forceSpeak);
+            if (!allowVoiceNow || !processedText) {
                 window._isSpeakingMainQuestion = false;
                 window._questionReadCompleted = true;
-                let silentWait = (window._isAutoplayMode && processedText) ? Math.min(4200, Math.max(1600, processedText.length * 55)) : 300;
+                let silentWait = (window._isAutoplayMode && processedText) ? Math.min(4200, Math.max(1600, processedText.length * 55)) : 80;
                 setTimeout(finish, silentWait);
                 return;
             }
@@ -2297,6 +2353,95 @@
             };
             _questionGuardTimer = setTimeout(finish, (processedText.length * 115) + 2500);
             window.speechSynthesis.speak(utterance);
+        }
+
+        // محرك الزر المخصص لقراءة السؤال متبوعاً بخياراته واحداً تلو الآخر مع إمكانية الإيقاف الفوري بنفس الزر
+        let _qSeqReaderSession = 0;
+        let _qSeqStepTimer = null;
+        let _activeQReaderBtn = null;
+
+        window.stopQuestionSeqReader = function(cancelSpeech = true) {
+            _qSeqReaderSession++;
+            clearTimeout(_qSeqStepTimer);
+            document.querySelectorAll('.q-opt-speaking-now').forEach(el => el.classList.remove('q-opt-speaking-now'));
+            if (_activeQReaderBtn) {
+                _activeQReaderBtn.classList.remove('is-reading');
+                _activeQReaderBtn.innerHTML = '🔊';
+                _activeQReaderBtn = null;
+            }
+            if (cancelSpeech) {
+                if ('speechSynthesis' in window) {
+                    try { window.speechSynthesis.cancel(); } catch (_) {}
+                }
+                const ca = document.getElementById('custom-audio');
+                if (ca) { try { ca.pause(); ca.currentTime = 0; } catch (_) {} }
+            }
+            window._isSpeakingMainQuestion = false;
+            window._questionReadCompleted = true;
+        };
+
+        function createQuestionAndOptionsReaderBtn(getPromptFn, getOptionsListFn) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'al3lm-q-reader-btn';
+            btn.title = 'قراءة السؤال والخيارات / إيقاف';
+            btn.setAttribute('aria-label', 'قراءة السؤال والخيارات');
+            btn.innerHTML = '🔊';
+
+            btn.onclick = (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (typeof isSecretEditMode !== 'undefined' && isSecretEditMode) return;
+
+                // إذا كان يقرأ حالياً من هذا الزر -> إيقاف فوري
+                if (_activeQReaderBtn === btn) {
+                    window.stopQuestionSeqReader(true);
+                    return;
+                }
+
+                window.stopQuestionSeqReader(true);
+                if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
+
+                const mySession = ++_qSeqReaderSession;
+                _activeQReaderBtn = btn;
+                btn.classList.add('is-reading');
+                btn.innerHTML = '⏹';
+
+                const mainPrompt = String(getPromptFn ? getPromptFn() : '').trim();
+                const rawItems = Array.isArray(getOptionsListFn ? getOptionsListFn() : null) ? getOptionsListFn() : [];
+                const items = rawItems.filter(it => it && String(it.text || '').trim().length > 0);
+
+                const readOptionAt = (idx) => {
+                    if (mySession !== _qSeqReaderSession || !document.body.contains(btn)) {
+                        window.stopQuestionSeqReader(false);
+                        return;
+                    }
+                    document.querySelectorAll('.q-opt-speaking-now').forEach(el => el.classList.remove('q-opt-speaking-now'));
+                    if (idx >= items.length) {
+                        window.stopQuestionSeqReader(false);
+                        return;
+                    }
+                    const item = items[idx];
+                    if (item.el && document.body.contains(item.el)) {
+                        item.el.classList.add('q-opt-speaking-now');
+                    }
+                    speakText(item.text, () => {
+                        if (mySession !== _qSeqReaderSession) return;
+                        if (item.el) item.el.classList.remove('q-opt-speaking-now');
+                        _qSeqStepTimer = setTimeout(() => readOptionAt(idx + 1), 240);
+                    }, null, { forceSpeak: true, lockOptions: false });
+                };
+
+                if (mainPrompt) {
+                    speakText(mainPrompt, () => {
+                        if (mySession !== _qSeqReaderSession) return;
+                        _qSeqStepTimer = setTimeout(() => readOptionAt(0), 320);
+                    }, null, { forceSpeak: true, lockOptions: false });
+                } else {
+                    readOptionAt(0);
+                }
+            };
+            return btn;
         }
 
         (function enableOptionHoverTTS() {
@@ -2410,8 +2555,14 @@
         let playWeek = actualWeek;
         let playMaxSubj = actualSubj;
         let activeViewSubj = actualSubj;
-        let isReviewMode = false;
-        let isFreeExplore = localStorage.getItem(`free_explore_${SAVE_KEY}`) === 'true';
+        let isReviewMode = urlParams.get('review') === '1';
+        const isGuestExploreFromIndex = (urlParams.get('explore') === '1') || (urlParams.get('from') === 'index' && localStorage.getItem('al3lm_explore_guest_mode') === '1');
+        let isFreeExplore = isGuestExploreFromIndex || (localStorage.getItem(`free_explore_${SAVE_KEY}`) === 'true');
+        if (isFreeExplore) {
+            playMaxSubj = 7;
+            isTTSActive = false;
+            try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+        }
         const EDIT_OWNER = localStorage.getItem('edit_mode_owner') || 'main';
         let isSecretEditMode = (localStorage.getItem('school_edit_mode') === 'true') && (EDIT_OWNER === ACTIVE_SCHOOL_BRANCH);
 
@@ -2689,6 +2840,16 @@
         function toggleFreeExplore() {
             isFreeExplore = !isFreeExplore;
             localStorage.setItem(`free_explore_${SAVE_KEY}`, isFreeExplore);
+            // إسكات القارئ الآلي فوراً عند اختيار وضع الاستكشاف عبر إعدادات الخريطة
+            isTTSActive = false;
+            try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+            if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(true);
+            if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            const ca = document.getElementById('custom-audio');
+            if (ca) ca.pause();
+            updateTTSButtonUI();
+
             playMaxSubj = (isFreeExplore || isSecretEditMode) ? 7 : (playWeek < actualWeek ? 7 : actualSubj);
             updateFreeExploreUI();
             buildWeekGrid();
@@ -2755,6 +2916,7 @@
             let effectiveMaxSubj = (window._isAutoplayMode || isFreeExplore || isSecretEditMode || playWeek < actualWeek) ? 7 : playMaxSubj;
             if (subjId > effectiveMaxSubj && !window._isAutoplayMode && !isFreeExplore && !isSecretEditMode) return;
             clearTimeout(window._autoplayTimer);
+            if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(false);
             if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('custom-audio').pause();
@@ -2822,6 +2984,7 @@
             if (!stepExists && !isFreeExplore && !isSecretEditMode) return;
             if (!isFreeExplore && !isSecretEditMode && targetStep > globalStep) return;
 
+            if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(false);
             if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('custom-audio').pause();
@@ -2915,6 +3078,7 @@
         }
 
         function handlePrevClick() {
+            if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(false);
             if (window._stopActiveSlideAutoAndLine) window._stopActiveSlideAutoAndLine();
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('custom-audio').pause();
@@ -3200,18 +3364,14 @@
             let spokenQ = qObj.tts || ((focus && focus !== stem) ? `${stem} ، ${focus}` : (stem || focus));
             let qBox = document.createElement('div');
             qBox.className = 'quiz-question-box';
-            qBox.style.cursor = 'pointer';
-            qBox.title = 'اضغط لإعادة سماع السؤال';
             qBox.innerHTML = `
-                <div style="font-size:0.82rem; font-weight:900; color:#0284c7; margin-bottom:4px;">🕋 السُّؤَالُ (${currentQuestionIdx + 1} مِنْ ${currentStationTotalQuestions}) 🔊</div>
+                <div class="quiz-q-top-bar" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                    <span style="font-size:0.84rem; font-weight:900; color:#0284c7;">🕋 السُّؤَالُ (${currentQuestionIdx + 1} مِنْ ${currentStationTotalQuestions})</span>
+                    <span class="quiz-q-reader-slot"></span>
+                </div>
                 <p class="quiz-question-stem" data-edit-field="q_stem">${colorizeHarakaAndMadd(stem)}</p>
                 ${focus ? `<div class="quiz-focus-target" data-edit-field="q_focus">${colorizeHarakaAndMadd(focus)}</div>` : ''}
             `;
-            qBox.onclick = (ev) => {
-                if (isSecretEditMode) return;
-                ev.stopPropagation();
-                speakText(spokenQ, null, null, { lockOptions: false });
-            };
             card.appendChild(qBox);
 
             let isTrueFalse = Boolean(qObj.isTrueFalse) || (Array.isArray(qObj.options) && qObj.options.length === 2);
@@ -3257,6 +3417,7 @@
                 btn.onclick = (ev) => {
                     if (isSecretEditMode) return;
                     if (isAnswered) return;
+                    if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(true);
                     isAnswered = true;
 
                     const targetBtn = ev.currentTarget.closest('.quiz-opt-btn') || btn;
@@ -3284,6 +3445,17 @@
             });
 
             card.appendChild(optsGrid);
+            const qReaderSlot = qBox.querySelector('.quiz-q-reader-slot');
+            if (qReaderSlot && !isSecretEditMode) {
+                const qReadBtn = createQuestionAndOptionsReaderBtn(
+                    () => spokenQ,
+                    () => Array.from(optsGrid.querySelectorAll('.quiz-opt-btn')).map((btnEl, i) => ({
+                        el: btnEl,
+                        text: (shuffledOpts[i] && shuffledOpts[i].mainText) ? shuffledOpts[i].mainText : btnEl.innerText
+                    }))
+                );
+                qReaderSlot.appendChild(qReadBtn);
+            }
             contentDiv.appendChild(card);
 
             updateNavButtons(true);
@@ -3360,8 +3532,12 @@
 
             let promptBar = document.createElement('div');
             promptBar.className = 'sadaqah-prompt-bar';
-            let promptTxt = '🪙 صِلْ كُلَّ عُنْصُرٍ فِي اليَمِينِ بِجَوَابِهِ الصَّحِيحِ فِي اليَسَارِ (احْذَرْ: الخِيَارُ الخَاطِئُ يُقْفَلُ وَلَا يَتَكَرَّرْ!):';
-            promptBar.innerText = promptTxt;
+            promptBar.style.display = 'flex';
+            promptBar.style.alignItems = 'center';
+            promptBar.style.justifyContent = 'space-between';
+            promptBar.style.gap = '10px';
+            let promptTxt = '🪙 صِلْ كُلَّ عُنْصُرٍ فِي اليَمِينِ بِجَوَابِهِ الصَّحِيحِ فِي اليَسَارِ:';
+            promptBar.innerHTML = `<span style="flex:1;">${promptTxt}</span><span class="sadaqah-reader-slot"></span>`;
             card.appendChild(promptBar);
 
             let board = document.createElement('div');
@@ -3477,6 +3653,17 @@
             board.appendChild(rightCol);
             board.appendChild(leftCol);
             card.appendChild(board);
+            const sadSlot = promptBar.querySelector('.sadaqah-reader-slot');
+            if (sadSlot && !isSecretEditMode) {
+                const sadBtn = createQuestionAndOptionsReaderBtn(
+                    () => promptTxt,
+                    () => [
+                        ...Array.from(rightCol.querySelectorAll('.match-item-btn')).map(el => ({ el, text: el.innerText })),
+                        ...Array.from(leftCol.querySelectorAll('.match-item-btn')).map(el => ({ el, text: el.innerText }))
+                    ]
+                );
+                sadSlot.appendChild(sadBtn);
+            }
             contentDiv.appendChild(card);
 
             updateNavButtons(true);
@@ -3547,6 +3734,7 @@
             promptBox.style.gap = '10px';
             promptBox.innerHTML = `
                 <span data-edit-field="gift_prompt" style="flex:1;">${colorizeHarakaAndMadd(cfg.prompt)}</span>
+                <span class="gift-reader-slot"></span>
                 <button class="skip-gift-btn" onclick="handleNextClick()">تَخَطِّي ◄</button>
             `;
             card.appendChild(promptBox);
@@ -3621,6 +3809,17 @@
 
             card.appendChild(itemsZone);
             card.appendChild(basketZone);
+            const giftSlot = promptBox.querySelector('.gift-reader-slot');
+            if (giftSlot && !isSecretEditMode) {
+                const giftBtn = createQuestionAndOptionsReaderBtn(
+                    () => cfg.prompt,
+                    () => Array.from(itemsZone.querySelectorAll('.collectible-token')).map((el, idx) => ({
+                        el,
+                        text: (displayItems[idx] && displayItems[idx].label) ? displayItems[idx].label : el.innerText
+                    }))
+                );
+                giftSlot.appendChild(giftBtn);
+            }
             contentDiv.appendChild(card);
 
             updateNavButtons(true);
@@ -3713,6 +3912,7 @@
         }
 
         function renderCurrentStep() {
+            if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(false);
             let currentData = getActiveCurriculumObj();
 
             // تصفير عداد الشريحة فور الخروج من محطة العرض (1) لضمان فتح أي درس قادم من الصفحة الأولى دوماً
@@ -3923,12 +4123,21 @@
                     let soundIcon = document.createElement('div');
                     soundIcon.innerHTML = '🔊';
                     soundIcon.className = 'glass-audio-btn';
+                    soundIcon.title = 'قراءة هذه الشريحة / إيقاف';
                     ttsControlsWrap.appendChild(soundIcon);
 
                     let isSlideAutoPlay = false;
+                    let isManualSingleSlideReading = false;
                     let lineReadSession = 0;
                     let autoAdvanceTimer = null;
                     let autoPlayBtn = null;
+
+                    const setManualSlideBtnUI = (reading) => {
+                        isManualSingleSlideReading = reading;
+                        soundIcon.innerHTML = reading ? '⏹' : '🔊';
+                        soundIcon.classList.toggle('is-speaking', reading);
+                        soundIcon.title = reading ? 'إيقاف قراءة الشريحة' : 'قراءة هذه الشريحة';
+                    };
 
                     const clearLineHighlight = () => {
                         textContent.querySelectorAll('.tts-line-item.active-reading-line').forEach(el => {
@@ -3949,6 +4158,7 @@
                         lineReadSession++;
                         clearTimeout(autoAdvanceTimer);
                         setAutoPlayUI(false);
+                        setManualSlideBtnUI(false);
                         clearLineHighlight();
                     };
                     window._stopActiveSlideAutoAndLine = stopAllSlideReading;
@@ -3965,8 +4175,10 @@
                                 stopAllSlideReading();
                                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                             } else {
+                                stopAllSlideReading();
+                                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                                 setAutoPlayUI(true);
-                                playCurrentSlideAudio(() => updateNavButtons(true));
+                                playCurrentSlideAudio(() => updateNavButtons(true), false, true);
                             }
                         };
                     }
@@ -4013,24 +4225,35 @@
                         ).join('');
                     };
 
-                    const playCurrentSlideAudio = (onDone) => {
+                    const playCurrentSlideAudio = (onDone, manualSingleSlide = false, forceAutoSlides = false) => {
                         let s = slides[currentSlide];
                         if (activeViewSubj === 3 && s.cardData) {
                             playEarTone(s.cardData.feature || s.text);
                         }
 
+                        const shouldSpeakThisSlide = isTTSActive || Boolean(window._isAutoplayMode) || Boolean(manualSingleSlide) || Boolean(forceAutoSlides) || Boolean(isSlideAutoPlay);
+                        if (manualSingleSlide) {
+                            setManualSlideBtnUI(true);
+                        }
+
                         const handleSlideFinished = () => {
                             clearLineHighlight();
+                            if (manualSingleSlide) {
+                                setManualSlideBtnUI(false);
+                                if (onDone) onDone();
+                                // قراءة هذه الشريحة فقط ثم السكوت التام
+                                return;
+                            }
                             if (onDone) onDone();
                             if ((isSlideAutoPlay || window._isAutoplayMode) && !isSecretEditMode) {
                                 if (currentSlide < slides.length - 1) {
                                     clearTimeout(autoAdvanceTimer);
-                                    let waitMs = isTTSActive ? 550 : 2800;
+                                    let waitMs = shouldSpeakThisSlide ? 550 : 2800;
                                     autoAdvanceTimer = setTimeout(() => {
                                         if (!isSlideAutoPlay && !window._isAutoplayMode) return;
                                         currentSlide++;
                                         updateSlider();
-                                        playCurrentSlideAudio(() => updateNavButtons(true));
+                                        playCurrentSlideAudio(() => updateNavButtons(true), false, isSlideAutoPlay);
                                     }, waitMs);
                                 } else {
                                     setAutoPlayUI(false);
@@ -4043,13 +4266,13 @@
                         };
 
                         if (s.tts || isSecretEditMode) {
-                            speakText(s.tts || s.text, handleSlideFinished);
+                            speakText(s.tts || s.text, handleSlideFinished, null, { forceSpeak: shouldSpeakThisSlide });
                             return;
                         }
 
                         let lineEls = Array.from(textContent.querySelectorAll('.tts-line-item'));
-                        if (lineEls.length === 0 || !isTTSActive) {
-                            speakText(s.text, handleSlideFinished);
+                        if (lineEls.length === 0 || !shouldSpeakThisSlide) {
+                            speakText(s.text, handleSlideFinished, null, { forceSpeak: shouldSpeakThisSlide });
                             return;
                         }
 
@@ -4059,8 +4282,9 @@
                         let idx = 0;
 
                         const readNextLine = () => {
-                            if (mySession !== lineReadSession || !isTTSActive) {
+                            if (mySession !== lineReadSession || !shouldSpeakThisSlide) {
                                 clearLineHighlight();
+                                if (manualSingleSlide) setManualSlideBtnUI(false);
                                 return;
                             }
                             clearLineHighlight();
@@ -4077,7 +4301,7 @@
                                 if (mySession === lineReadSession) {
                                     setTimeout(readNextLine, 50);
                                 }
-                            });
+                            }, null, { forceSpeak: shouldSpeakThisSlide });
                         };
 
                         readNextLine();
@@ -4132,7 +4356,19 @@
                     nextBtn.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); if (currentSlide < slides.length - 1) { currentSlide++; updateSlider(); playCurrentSlideAudio(); } };
                     prevBtn.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); if (currentSlide > 0) { currentSlide--; updateSlider(); playCurrentSlideAudio(); } };
                     clickOverlay.onclick = (e) => { e.stopPropagation(); if (window._isAutoplayMode) return; stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); playCurrentSlideAudio(); };
-                    soundIcon.onclick = (e) => { e.stopPropagation(); stopAllSlideReading(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); document.getElementById('custom-audio').pause(); playCurrentSlideAudio(); };
+                    soundIcon.onclick = (e) => {
+                        e.stopPropagation();
+                        if (isManualSingleSlideReading || isSlideAutoPlay || Boolean(textContent.querySelector('.active-reading-line')) || ('speechSynthesis' in window && window.speechSynthesis.speaking)) {
+                            stopAllSlideReading();
+                            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                            document.getElementById('custom-audio').pause();
+                            return;
+                        }
+                        stopAllSlideReading();
+                        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                        document.getElementById('custom-audio').pause();
+                        playCurrentSlideAudio(() => updateNavButtons(true), true, false);
+                    };
 
                     imgBox.appendChild(imgEl);
                     imgBox.appendChild(cardStageEl);
@@ -6183,21 +6419,16 @@
     const stageKey = document.title.includes('صَاحِب') || window.location.pathname.includes('stage3') ? 'stage3'
                    : (document.title.includes('عبد') || window.location.pathname.includes('stage2') ? 'stage2' : 'stage1');
 
-    // 1. Default TTS OFF in stage2 and stage3 unless explicitly turned on ('true')
-    if (stageKey === 'stage2' || stageKey === 'stage3') {
-        if (localStorage.getItem('tts_enabled_state') === null) {
-            localStorage.setItem('tts_enabled_state', 'false');
-        }
-        if (localStorage.getItem('tts_enabled_state') !== 'true') {
-            window.isTTSActive = false;
-            if (typeof updateTTSButtonUI === 'function') {
-                try { updateTTSButtonUI(); } catch (_) {}
-            }
-        }
+    // 1. الأساس في جميع المراحل عند دخول ملفات الدروس: إيقاف القارئ الآلي دوماً
+    try { localStorage.setItem('tts_enabled_state', 'false'); } catch (_) {}
+    window.isTTSActive = false;
+    if (typeof updateTTSButtonUI === 'function') {
+        try { updateTTSButtonUI(); } catch (_) {}
     }
 
-    // 2. Stop All Audio helper + dedicated Stop button (⏹)
+    // 2. Stop All Audio helper
     window.stopAllAl3lmAudio = function() {
+        try { if (typeof window.stopQuestionSeqReader === 'function') window.stopQuestionSeqReader(false); } catch (_) {}
         try { if (typeof window._stopActiveSlideAutoAndLine === 'function') window._stopActiveSlideAutoAndLine(); } catch (_) {}
         try { if (typeof stopAllSpeech === 'function') stopAllSpeech(); } catch (_) {}
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
@@ -6228,7 +6459,7 @@
     }
 
     function scanAndInjectStopButtons() {
-        document.querySelectorAll('.glass-audio-btn, .tutor-speak-mini').forEach(ensureStopButtonBeside);
+        document.querySelectorAll('.tutor-speak-mini').forEach(ensureStopButtonBeside);
         const tutorBox = document.getElementById('embedded-tutor-box');
         if (tutorBox && !tutorBox.querySelector('.al3lm-tutor-top-stop')) {
             const hdr = tutorBox.querySelector('.embedded-tutor-hdr');
@@ -6348,18 +6579,19 @@
         mo.observe(document.body, { childList: true, subtree: true });
         scanAndInjectStopButtons();
 
+        const isGuestExplorePortal = (params.get('explore') === '1') || (!isTeacher && !localStorage.getItem('al3lm_active_student_user'));
         const homeLink = document.getElementById('header-year-badge') || document.getElementById('home-identity-capsule');
         if (homeLink) {
-            homeLink.href = isTeacher ? 'teachers.html' : 'student.html';
-            homeLink.title = isTeacher ? 'العودة إلى بوابة المعلمين' : 'العودة إلى بوابة التلميذ وسجل العلامات';
+            homeLink.href = isTeacher ? 'teachers.html' : (isGuestExplorePortal ? 'index.html' : 'student.html');
+            homeLink.title = isTeacher ? 'العودة إلى بوابة المعلمين' : (isGuestExplorePortal ? 'العودة إلى الصفحة الرئيسية — مدرسة العلم' : 'العودة إلى بوابة التلميذ وسجل العلامات');
             homeLink.addEventListener('click', () => {
                 window.stopAllAl3lmAudio();
                 window.syncAl3lmStudentProgressSnapshot();
             });
         }
 
-        // Auto-bypass internal #welcome-screen when launched from student.html (?autostart=1) or teachers.html
-        const shouldAutoStart = (typeof RAW_YEAR !== 'undefined' && RAW_YEAR === 1 && !isTeacher) ? false : ((params.get('autostart') === '1') || isTeacher || Boolean(localStorage.getItem('al3lm_active_student_user')));
+        // Auto-bypass internal #welcome-screen when launched from student.html (?autostart=1), teachers.html, or guest explore
+        const shouldAutoStart = (typeof RAW_YEAR !== 'undefined' && RAW_YEAR === 1 && !isTeacher) ? false : ((params.get('autostart') === '1') || (params.get('explore') === '1') || isTeacher || Boolean(localStorage.getItem('al3lm_active_student_user')));
         const ws = document.getElementById('welcome-screen');
         if (ws && shouldAutoStart) {
             ws.style.display = 'none';
