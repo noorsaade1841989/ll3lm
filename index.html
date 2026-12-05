@@ -20,7 +20,7 @@
     (function autoRefreshWebOnly() {
         if (window.__AL3LM_IS_LOCAL) return;
         try {
-            var VER = 'al3lm_layout_v23';
+            var VER = 'al3lm_layout_v26_hardened_core';
             if (localStorage.getItem('al3lm_ui_cache_ver') !== VER) {
                 localStorage.setItem('al3lm_ui_cache_ver', VER);
                 if ('caches' in window) {
@@ -397,6 +397,28 @@
         .idx-stage-card.bg-st-1 { background-image: url('assets/stage1-bg.jpg'), url('assets/34273.jpg'), url('stage1-bg.jpg'), url('34273.jpg'); }
         .idx-stage-card.bg-st-2 { background-image: url('assets/stage2-bg.jpg'), url('assets/34275.jpg'), url('stage2-bg.jpg'), url('34275.jpg'); }
         .idx-stage-card.bg-st-3 { background-image: url('assets/stage3-bg.jpg'), url('assets/34276.jpg'), url('stage3-bg.jpg'), url('34276.jpg'); }
+        .idx-stage-card.bg-gw-library {
+            background-image: url('assets/library-bg.jpg'), url('library-bg.jpg'), url('assets/stage2-bg.jpg'), url('assets/34275.jpg');
+            background-position: center 48%;
+        }
+        .idx-stage-card.bg-gw-explore {
+            background-image: url('assets/explore-bg.jpg'), url('explore-bg.jpg'), url('assets/stage1-bg.jpg'), url('assets/34273.jpg');
+            background-position: center 46%;
+        }
+        .idx-stage-card.bg-gw-school {
+            background-image: url('assets/school-bg.jpg'), url('school-bg.jpg'), url('assets/stage3-bg.jpg'), url('assets/34276.jpg');
+            background-position: center 48%;
+        }
+        .idx-stage-card.bg-gw-library::before,
+        .idx-stage-card.bg-gw-explore::before,
+        .idx-stage-card.bg-gw-school::before {
+            background: linear-gradient(180deg, rgba(4, 15, 22, 0.30) 0%, rgba(4, 15, 22, 0.68) 100%);
+        }
+        .idx-stage-card.bg-gw-library .idx-stg-content h3,
+        .idx-stage-card.bg-gw-explore .idx-stg-content h3,
+        .idx-stage-card.bg-gw-school .idx-stg-content h3 {
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9);
+        }
 
         .idx-stg-content {
             position: relative;
@@ -476,6 +498,62 @@
             .idx-stage-card:hover::before { background: rgba(0, 0, 0, 0.82); }
             .idx-stage-card:hover .idx-hero-title { transform: scale(1.05); }
             .idx-stage-card:hover .idx-stg-details { max-height: 135px; opacity: 1; margin-top: 8px; }
+        }
+
+        /* شريط العودة العلوي عند إظهار مربع استكشاف المراحل (سيد • عبد • صاحب) */
+        .explore-stages-shell {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            animation: fadeStageBoxIn 0.24s ease forwards;
+        }
+        .explore-stages-shell.visible {
+            display: flex;
+        }
+        #main-gateway-showcase.hidden {
+            display: none;
+        }
+        @keyframes fadeStageBoxIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .explore-return-bar {
+            width: 100%;
+            background: rgba(6, 38, 29, 0.92);
+            border: 1.5px solid rgba(250, 204, 21, 0.65);
+            border-radius: 18px;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+        }
+        .explore-return-bar span {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #fef08a;
+        }
+        .explore-back-pill {
+            padding: 6px 15px;
+            border-radius: 999px;
+            border: 1.5px solid #fde047;
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            color: #052e16;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: filter 0.16s ease, transform 0.16s ease;
+        }
+        .explore-back-pill:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
         }
 
         /* ================= ٣. قسم الترحيب والعرض التعريفي الأصلي ================= */
@@ -574,22 +652,149 @@
             font-weight: 900;
         }
 
-        /* ================= ٤. تذييل الصفحة الأصلي النظيف كما كان ================= */
+        /* ================= ٤. تذييل الصفحة مع الدوائر السبع للمنصات الشقيقة ================= */
         .unified-footer {
+            position: relative !important;
+            z-index: 900 !important;
+            overflow: visible !important;
             width: 100%;
-            background: rgba(6, 24, 19, 0.88);
-            border: 1.5px solid rgba(234, 179, 8, 0.4);
+            background: rgba(6, 24, 19, 0.92);
+            border: 1.5px solid rgba(234, 179, 8, 0.48);
             border-radius: 20px;
-            padding: 12px 18px;
+            padding: 10px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
             flex-wrap: wrap;
             font-size: 0.82rem;
             font-weight: 800;
             color: #a7f3d0;
         }
+        .seven-social-circles {
+            position: relative !important;
+            z-index: 910 !important;
+            overflow: visible !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(6px, 0.85vw, 9px);
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+        }
+        .platform-circle-icon {
+            position: relative !important;
+            z-index: 1;
+            width: clamp(32px, 3.3vw, 37px);
+            height: clamp(32px, 3.3vw, 37px);
+            flex-shrink: 0;
+            overflow: visible !important;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #0b4a38, #05261d);
+            border: 1.8px solid rgba(253, 224, 71, 0.72);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+        .platform-circle-icon svg {
+            width: clamp(17px, 1.8vw, 19px);
+            height: clamp(17px, 1.8vw, 19px);
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.15;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .platform-circle-icon:hover,
+        .platform-circle-icon:focus-visible {
+            z-index: 999 !important;
+            transform: translateY(-3px) scale(1.09);
+            background: linear-gradient(145deg, #116b51, #083b2c);
+            border-color: #fde047;
+            color: #fef08a;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), 0 0 12px rgba(253, 224, 71, 0.45);
+        }
+        .platform-circle-icon.current-platform {
+            background: linear-gradient(135deg, #fef08a, #eab308);
+            border: 2px solid #ffffff;
+            color: #05261d;
+            box-shadow: 0 0 14px rgba(253, 224, 71, 0.55);
+        }
+        .platform-circle-icon.current-platform:hover,
+        .platform-circle-icon.current-platform:focus-visible {
+            color: #05261d;
+        }
+        .platform-circle-icon[data-plat-label]::after {
+            content: attr(data-plat-label);
+            position: absolute;
+            bottom: calc(100% + 11px);
+            left: 50%;
+            transform: translateX(-50%) translateY(5px);
+            background: #041d16;
+            color: #fef08a;
+            border: 1.8px solid #fde047;
+            border-radius: 999px;
+            padding: 5px 14px;
+            font-size: clamp(0.76rem, 1vw, 0.84rem);
+            font-weight: 900;
+            line-height: 1.35;
+            white-space: nowrap;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.88), 0 0 14px rgba(253, 224, 71, 0.28);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+            z-index: 1800 !important;
+            direction: rtl;
+        }
+        .platform-circle-icon[data-plat-label]::before {
+            content: "";
+            position: absolute;
+            bottom: calc(100% + 5px);
+            left: 50%;
+            transform: translateX(-50%) translateY(5px);
+            border-width: 6px 6px 0 6px;
+            border-style: solid;
+            border-color: #fde047 transparent transparent transparent;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+            z-index: 1801 !important;
+        }
+        .platform-circle-icon[data-plat-label]:hover::after,
+        .platform-circle-icon[data-plat-label]:focus-visible::after,
+        .platform-circle-icon[data-plat-label]:hover::before,
+        .platform-circle-icon[data-plat-label]:focus-visible::before {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+    @media (max-width: 520px) {
+      .seven-social-circles .platform-circle-icon:first-child[data-plat-label]::after {
+        left: auto;
+        right: -6px;
+        transform: translateY(5px);
+      }
+      .seven-social-circles .platform-circle-icon:first-child[data-plat-label]:hover::after,
+      .seven-social-circles .platform-circle-icon:first-child[data-plat-label]:focus-visible::after {
+        transform: translateY(0);
+      }
+      .seven-social-circles .platform-circle-icon:last-child[data-plat-label]::after {
+        left: -6px;
+        right: auto;
+        transform: translateY(5px);
+      }
+      .seven-social-circles .platform-circle-icon:last-child[data-plat-label]:hover::after,
+      .seven-social-circles .platform-circle-icon:last-child[data-plat-label]:focus-visible::after {
+        transform: translateY(0);
+      }
+    }
         .unified-footer-links {
             display: inline-flex;
             align-items: center;
@@ -1327,6 +1532,8 @@
             .idx-stage-card:first-child { border-left: none; }
         }
     </style>
+    <link rel="stylesheet" href="assets/library_books/library.css">
+    <script src="assets/al3lm-platform-core.js"></script>
 </head>
 <body>
     <script>
@@ -1352,9 +1559,22 @@
 
             <!-- قائمة الخيارات التي تظهر وتختفي عند الضغط على دائرة مدرسة العلم -->
             <nav class="circle-dropdown-menu" id="circle-portal-menu" onclick="event.stopPropagation()">
-                <button type="button" class="circle-menu-item gold-primary" onclick="closeCirclePortalMenu(); openAuthDrawer('login')">
+                <button type="button" class="circle-menu-item gold-primary" onclick="closeCirclePortalMenu(); enterAl3lmSchoolPortal()">
+                    <span>🎓</span>
+                    <span>المدرسة (صفحتي / الدخول)</span>
+                </button>
+                <button type="button" class="circle-menu-item library-highlight" id="menu-btn-library" onclick="closeCirclePortalMenu(); openAl3lmLibrary()">
+                    <span>📚</span>
+                    <span>المكتبة الشاملة</span>
+                </button>
+                <button type="button" class="circle-menu-item" onclick="closeCirclePortalMenu(); openExploreStagesView()">
+                    <span>🧭</span>
+                    <span>استكشاف المراحل (١ – ٢١)</span>
+                </button>
+                <div class="circle-menu-divider"></div>
+                <button type="button" class="circle-menu-item" onclick="closeCirclePortalMenu(); openAuthDrawer('login')">
                     <span>🔑</span>
-                    <span>تسجيل الدخول</span>
+                    <span>تسجيل دخول / تبديل حساب</span>
                 </button>
                 <button type="button" class="circle-menu-item" onclick="closeCirclePortalMenu(); openAuthDrawer('register')">
                     <span>✨</span>
@@ -1394,11 +1614,12 @@
             </div>
         </div>
 
-        <!-- شريط الجلسة النشطة (يظهر فقط عند تبديل الحساب) -->
+        <!-- شريط الجلسة النشطة للمشترك المسجّل على الجهاز -->
         <div class="active-session-bar" id="active-session-bar">
             <span id="active-session-label">جلسة نشطة</span>
-            <div style="display:flex; gap:6px;">
-                <a href="student.html" id="return-portal-link">العودة لبوابتي</a>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a href="student.html" id="return-portal-link" onclick="event.preventDefault(); enterAl3lmSchoolPortal();">الذهاب لصفحتي ⬅</a>
+                <button type="button" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:5px 10px;font-family:inherit;font-size:0.78rem;font-weight:800;cursor:pointer;" onclick="openAuthDrawer('login')">مستخدم آخر</button>
                 <button type="button" style="background:#dc2626;color:#fff;" onclick="logoutCurrentSession()">تسجيل الخروج</button>
             </div>
         </div>
@@ -1408,7 +1629,7 @@
             <div class="welcome-info-card">
                 <h2>أهلاً بكم في صرح «مدرسة العلم»</h2>
                 <p>
-                    منهجٌ متكامل يرافق الإنسان واحداً وعشرين عاماً عبر ثلاث سباعيات عمرية؛ يمكنك الضغط على أي مرحلة بالأسفل لتفحّص دروسها في <strong>وضع الاستكشاف الحر</strong>، أو الضغط على <strong>دائرة شعار «مدرسة العلم»</strong> بالأعلى للدخول لحسابك وتثبيت المنصة.
+                    منهجٌ متكامل يرافق الإنسان واحداً وعشرين عاماً عبر ثلاث سباعيات عمرية؛ اختر بالأسفل بين <strong>المكتبة</strong> لقراءة كتب المنصة وموسوعاتها، أو <strong>الاستكشاف</strong> لتصفّح المراحل الثلاث بحرية، أو <strong>المدرسة</strong> للدخول إلى صفحتك ومتابعة تسلسل التعلّم.
                 </p>
             </div>
 
@@ -1424,8 +1645,58 @@
             </div>
         </section>
 
-        <!-- ٣. خريطة المراحل الثلاث التفاعلية (سيد • عبد • صاحب) -->
-        <section class="stages-showcase-box" aria-label="مراحل مدرسة العلم الثلاث">
+        <!-- ٣. البوابة الثلاثية الرئيسية: (المكتبة • الاستكشاف • المدرسة) -->
+        <section class="stages-showcase-box" id="main-gateway-showcase" aria-label="أقسام منصة مدرسة العلم الثلاثة">
+            <div role="button" tabindex="0" class="idx-stage-card bg-gw-library" onclick="openAl3lmLibrary()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAl3lmLibrary();}">
+                <div class="idx-stg-content">
+                    <div class="idx-hero-title neon-gold-green">المكتبة</div>
+                    <div class="idx-hero-range neon-gold-green" style="direction:rtl;letter-spacing:0;">📚 الكتب</div>
+                    <h2>مكتبة الكتب والموسوعات</h2>
+                    <h3>قراءة وتصفّح مراجع المنصة كاملة</h3>
+                    <ul class="idx-stg-details">
+                        <li>جميع الكتب المرجعية في قالب كتاب يقلّب صفحاته.</li>
+                        <li>تنقّل فوري عبر أبواب الحروف الثمانية والعشرين.</li>
+                        <li>خط واضح وكبير مع خيارات التظليل وفرز التقسيمات.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div role="button" tabindex="0" class="idx-stage-card bg-gw-explore" onclick="openExploreStagesView()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openExploreStagesView();}">
+                <div class="idx-stg-content">
+                    <div class="idx-hero-title neon-silver-blue">الاستكشاف</div>
+                    <div class="idx-hero-range neon-silver-blue">1 - 21</div>
+                    <h2>تصفّح المراحل الحر</h2>
+                    <h3>سيد • عبد • صاحب (دون حساب)</h3>
+                    <ul class="idx-stg-details">
+                        <li>استعراض حرّ للمراحل الثلاث من السنة ١ إلى ٢١.</li>
+                        <li>تجربة الدروس التفاعلية والأختام السبعة مباشرةً.</li>
+                        <li>مفتوح للزوار وأولياء الأمور في كل وقت.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div role="button" tabindex="0" class="idx-stage-card bg-gw-school" onclick="enterAl3lmSchoolPortal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();enterAl3lmSchoolPortal();}">
+                <div class="idx-stg-content">
+                    <div class="idx-hero-title neon-bronze-red">المدرسة</div>
+                    <div class="idx-hero-range neon-bronze-red" style="direction:rtl;letter-spacing:0;">🎓 التعلّم</div>
+                    <h2>تسلسل التعلّم وبوابة المشترك</h2>
+                    <h3 id="school-portal-card-sub">صفحة التلميذ والمعلم / تسجيل الدخول</h3>
+                    <ul class="idx-stg-details">
+                        <li>الدخول المباشر لصفحة التلميذ أو المعلم المسجّل.</li>
+                        <li>تسجيل الدخول أو إنشاء حساب جديد للمشتركين الجدد.</li>
+                        <li>متابعة تسلسل المنهج المنتظم وحفظ الإنجاز.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- مربع المراحل الثلاث (سيد • عبد • صاحب) الذي يظهر داخل الصفحة عند اختيار «الاستكشاف» -->
+        <div class="explore-stages-shell" id="explore-stages-shell">
+            <div class="explore-return-bar">
+                <span>🧭 وضع الاستكشاف الحر — اختر المرحلة ثم السنة الدراسية (١ – ٢١):</span>
+                <button type="button" class="explore-back-pill" onclick="closeExploreStagesView()">↩ العودة إلى (المكتبة • الاستكشاف • المدرسة)</button>
+            </div>
+            <section class="stages-showcase-box" aria-label="مراحل مدرسة العلم الثلاث">
             <label for="idx-modal-stg1" class="idx-stage-card bg-st-1">
                 <div class="idx-stg-content">
                     <div class="idx-hero-title neon-silver-blue">سيد</div>
@@ -1467,11 +1738,37 @@
                     </ul>
                 </div>
             </label>
-        </section>
+            </section>
+        </div>
 
         <!-- ٤. التذييل الأصلي النظيف كما كان دون أي إضافات مزعجة -->
         <footer class="unified-footer">
             <span>مدرسة العلم — اطلبوا العلم من المهد إلى اللحد</span>
+
+            <nav class="seven-social-circles" aria-label="المنصات السبع الشقيقة">
+                <a class="platform-circle-icon" href="https://al-3dl.org" data-plat-folder="العدل" target="_blank" rel="noopener noreferrer" data-plat-label="منصة العدل • al-3dl.org" aria-label="منصة العدل">
+                    <svg viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M4 7h16M6 7l-3 6h6l-3-6zM18 7l-3 6h6l-3-6z"/></svg>
+                </a>
+                <a class="platform-circle-icon" href="https://al-3yn.org" data-plat-folder="العين" target="_blank" rel="noopener noreferrer" data-plat-label="منصة العين • al-3yn.org" aria-label="منصة العين">
+                    <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                </a>
+                <a class="platform-circle-icon" href="https://al-3hd.org" data-plat-folder="العهد" target="_blank" rel="noopener noreferrer" data-plat-label="منصة العهد • al-3hd.org" aria-label="منصة العهد">
+                    <svg viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/><circle cx="12" cy="17" r="1.5"/></svg>
+                </a>
+                <a class="platform-circle-icon" href="https://al-3ml.org" data-plat-folder="العمل" target="_blank" rel="noopener noreferrer" data-plat-label="منصة العمل • al-3ml.org" aria-label="منصة العمل">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+                </a>
+                <a class="platform-circle-icon current-platform" href="https://al-3lm.org" data-plat-folder="العلم" data-plat-label="منصة العلم • al-3lm.org" aria-label="منصة العلم">
+                    <svg viewBox="0 0 24 24"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2V5z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8V5z"/></svg>
+                </a>
+                <a class="platform-circle-icon" href="https://al-3fa.org" data-plat-folder="العفا" target="_blank" rel="noopener noreferrer" data-plat-label="منصة العفا • al-3fa.org" aria-label="منصة العفا">
+                    <svg viewBox="0 0 24 24"><path d="M19 4C10 4 5 9 5 17c0 1.2.3 2.2.8 3C14 20 19 15 19 4z"/><path d="M5.5 19.5L14 11"/></svg>
+                </a>
+                <a class="platform-circle-icon" href="https://al-3wn.org" data-plat-folder="العون" target="_blank" rel="noopener noreferrer" data-plat-label="منصة العون • al-3wn.org" aria-label="منصة العون">
+                    <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+                </a>
+            </nav>
+
             <div class="unified-footer-links">
                 <a href="https://al-3lm.org/policies.html#privacy">سياسة الخصوصية</a>
                 <span>|</span>
@@ -2178,39 +2475,76 @@
             try { sessionStorage.removeItem('al3lm_owner_gate1_passed'); } catch (_) {}
         }
 
-        const activeRole = localStorage.getItem('al3lm_active_role');
-        const activeStuUser = localStorage.getItem('al3lm_active_student_user');
-        const activeTchUser = localStorage.getItem('al3lm_active_teacher_user');
-        const isSwitching = (params.get('switchAccount') === '1');
-
-        if (!isSwitching) {
-            if (activeRole === 'student' && activeStuUser) {
-                const stuMap = JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
-                if (stuMap[activeStuUser]) {
-                    restoreStudentSnapshotToLocal(stuMap[activeStuUser]);
-                    window.location.replace('student.html');
-                    return;
-                }
-            } else if (activeRole === 'teacher' && activeTchUser) {
-                window.location.replace('teachers.html');
-                return;
-            }
-        } else {
+        function refreshGatewaySessionUI() {
+            const role = localStorage.getItem('al3lm_active_role');
+            const stuUser = localStorage.getItem('al3lm_active_student_user');
+            const tchUser = localStorage.getItem('al3lm_active_teacher_user');
             const bar = document.getElementById('active-session-bar');
             const lbl = document.getElementById('active-session-label');
             const lnk = document.getElementById('return-portal-link');
-            if (activeRole === 'student' && activeStuUser) {
-                bar.style.display = 'flex';
-                lbl.textContent = `🎓 متصل كطالب: ${activeStuUser}`;
-                lnk.href = 'student.html';
-                lnk.textContent = 'بوابة التلميذ ⬅';
-            } else if (activeRole === 'teacher' && activeTchUser) {
-                bar.style.display = 'flex';
-                lbl.textContent = `🏫 متصل كمعلم: ${activeTchUser}`;
-                lnk.href = 'teachers.html';
-                lnk.textContent = 'بوابة المعلمين ⬅';
+            const schoolSub = document.getElementById('school-portal-card-sub');
+
+            if (role === 'student' && stuUser) {
+                if (bar) bar.style.display = 'flex';
+                if (lbl) lbl.textContent = `🎓 متصل كطالب: ${stuUser}`;
+                if (lnk) { lnk.href = 'student.html'; lnk.textContent = 'بوابة التلميذ ⬅'; }
+                if (schoolSub) schoolSub.textContent = `متصل (${stuUser}) — اضغط لدخول صفحتك ⬅`;
+            } else if (role === 'teacher' && tchUser) {
+                if (bar) bar.style.display = 'flex';
+                if (lbl) lbl.textContent = `🏫 متصل كمعلم: ${tchUser}`;
+                if (lnk) { lnk.href = 'teachers.html'; lnk.textContent = 'بوابة المعلمين ⬅'; }
+                if (schoolSub) schoolSub.textContent = `متصل (${tchUser}) — اضغط لدخول بوابتك ⬅`;
+            } else {
+                if (bar) bar.style.display = 'none';
+                if (schoolSub) schoolSub.textContent = 'تسجيل الدخول أو إنشاء حساب جديد';
             }
         }
+        refreshGatewaySessionUI();
+
+        // الدخول إلى «المدرسة» (تسلسل التعلم): يفتح صفحة التلميذ أو المعلم المسجل، أو نافذة تسجيل الدخول إن لم يكن مسجلاً
+        window.enterAl3lmSchoolPortal = async function() {
+            const role = localStorage.getItem('al3lm_active_role');
+            const stuUser = localStorage.getItem('al3lm_active_student_user');
+            const tchUser = localStorage.getItem('al3lm_active_teacher_user');
+
+            if (role === 'student' && stuUser) {
+                try {
+                    const stuMap = window.Al3lmPlatformCore
+                        ? await window.Al3lmPlatformCore.loadFullStudentAccounts()
+                        : JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
+                    if (stuMap[stuUser]) {
+                        restoreStudentSnapshotToLocal(stuMap[stuUser]);
+                    }
+                } catch (_) {}
+                localStorage.removeItem('al3lm_explore_guest_mode');
+                window.location.href = 'student.html';
+                return;
+            }
+            if (role === 'teacher' && tchUser) {
+                localStorage.removeItem('al3lm_explore_guest_mode');
+                window.location.href = 'teachers.html';
+                return;
+            }
+            openAuthDrawer('login');
+        };
+
+        // إظهار وإخفاء مربع الاستكشاف (سيد • عبد • صاحب) داخل صفحة الإندكس نفسها
+        window.openExploreStagesView = function() {
+            var gw = document.getElementById('main-gateway-showcase');
+            if (gw) gw.classList.add('hidden');
+            var shell = document.getElementById('explore-stages-shell');
+            if (shell) {
+                shell.classList.add('visible');
+                try { shell.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+            }
+        };
+
+        window.closeExploreStagesView = function() {
+            var shell = document.getElementById('explore-stages-shell');
+            if (shell) shell.classList.remove('visible');
+            var gw = document.getElementById('main-gateway-showcase');
+            if (gw) gw.classList.remove('hidden');
+        };
 
         window.logoutCurrentSession = function() {
             localStorage.removeItem('al3lm_active_role');
@@ -2219,7 +2553,7 @@
             localStorage.removeItem('al3lm_owner_gate1_passed');
             try { sessionStorage.removeItem('al3lm_owner_gate1_passed'); } catch (_) {}
             localStorage.setItem('school_edit_mode', 'false');
-            document.getElementById('active-session-bar').style.display = 'none';
+            refreshGatewaySessionUI();
             showMsg('تم تسجيل الخروج بنجاح.', true);
         };
 
@@ -2316,7 +2650,7 @@
                             } else {
                                 const teachers = JSON.parse(localStorage.getItem('al3lm_teacher_accounts_v1') || '{}');
                                 teachers[r.profile.username] = r.profile;
-                                localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(teachers));
+                                localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(teachers)); if (Core) Core.vaultPut('al3lm_teacher_accounts_v1', teachers);
                                 localStorage.removeItem('al3lm_owner_gate1_passed');
                                 localStorage.setItem('al3lm_active_teacher_user', r.profile.username);
                                 localStorage.removeItem('al3lm_explore_guest_mode');
@@ -2446,17 +2780,28 @@
             const schoolName = (document.getElementById('auth-school-name').value || '').trim();
             const stuSchoolBranch = document.getElementById('student-school-branch')?.value || 'main';
             const submitBtn = document.getElementById('auth-submit-btn');
+            const Core = window.Al3lmPlatformCore;
 
             if (!username || !password) {
                 showMsg('⚠️ يرجى إدخال اسم المستخدم وكلمة المرور.');
                 return;
             }
 
+            if (Core && currentMode === 'login') {
+                const lockState = Core.checkAuthLockout();
+                if (lockState.locked) {
+                    showMsg(`⏳ تم إيقاف محاولات الدخول مؤقتاً لحماية الحساب؛ يرجى الانتظار ${lockState.remainingSec} ثانية.`);
+                    return;
+                }
+            }
+
             submitBtn.disabled = true;
 
             try {
                 if (currentRole === 'student') {
-                    const accounts = JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
+                    const accounts = Core
+                        ? await Core.loadFullStudentAccounts()
+                        : JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
                     const pwHash = computeHash(password, 'stu_' + username);
 
                     if (currentMode === 'register') {
@@ -2493,8 +2838,12 @@
                             return;
                         }
 
+                        if (!cloudReg.ok && Core) {
+                            await Core.enqueueCloudSync({ action: 'register_student', profile: newStu });
+                        }
                         accounts[username] = cloudReg.profile || newStu;
-                        localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+                        if (Core) await Core.saveStudentAccountsSafe(accounts, username);
+                        else localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
                         localStorage.setItem('al3lm_active_student_user', username);
                         localStorage.removeItem('al3lm_explore_guest_mode');
                         localStorage.setItem('al3lm_active_role', 'student');
@@ -2506,13 +2855,15 @@
                         const cloudLogin = await callCloudApi({ action: 'login_student', username, pwHash });
 
                         if (cloudLogin && cloudLogin.ok && cloudLogin.profile) {
+                            if (Core) Core.clearAuthFailures();
                             const localCopy = accounts[username];
                             const merged = cloudLogin.profile;
                             if (localCopy && localCopy.pwHash === pwHash && localCopy.progress) {
                                 merged.progress = { ...localCopy.progress, ...(merged.progress || {}) };
                             }
                             accounts[username] = merged;
-                            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+                            if (Core) await Core.saveStudentAccountsSafe(accounts, username);
+                            else localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
                             localStorage.setItem('al3lm_active_student_user', username);
                             localStorage.removeItem('al3lm_explore_guest_mode');
                             localStorage.setItem('al3lm_active_role', 'student');
@@ -2522,13 +2873,20 @@
                         }
 
                         if (cloudLogin && cloudLogin.error === 'WRONG_PASSWORD') {
+                            if (Core) Core.recordAuthFailure();
                             showMsg('❌ كلمة المرور غير صحيحة.');
                             return;
                         }
 
                         const localAcc = accounts[username];
                         if (localAcc && localAcc.pwHash === pwHash) {
-                            callCloudApi({ action: 'sync_student', username, pwHash, profile: localAcc });
+                            if (Core) {
+                                Core.clearAuthFailures();
+                                await Core.saveStudentAccountsSafe(accounts, username);
+                            }
+                            callCloudApi({ action: 'sync_student', username, pwHash, profile: localAcc }).then(r => {
+                                if (!r.ok && Core) Core.enqueueCloudSync({ action: 'sync_student', username, pwHash, profile: localAcc });
+                            });
                             localStorage.setItem('al3lm_active_student_user', username);
                             localStorage.removeItem('al3lm_explore_guest_mode');
                             localStorage.setItem('al3lm_active_role', 'student');
@@ -2537,6 +2895,7 @@
                             return;
                         }
 
+                        if (Core) Core.recordAuthFailure();
                         showMsg('❌ اسم المستخدم أو كلمة المرور غير صحيحة.');
                         return;
                     }
@@ -2571,7 +2930,7 @@
                             yearHashes: {}
                         };
                         schools.push(newSchoolObj);
-                        localStorage.setItem('private_schools_directory', JSON.stringify(schools));
+                        localStorage.setItem('private_schools_directory', JSON.stringify(schools)); if (Core) Core.vaultPut('private_schools_directory', schools);
                         localStorage.setItem('selected_school_branch', linkedSchoolId);
                         localStorage.setItem('active_private_school_meta', JSON.stringify(newSchoolObj));
                         localStorage.setItem('school_edit_mode', 'true');
@@ -2598,7 +2957,7 @@
                     }
 
                     teachers[username] = cloudTchReg.profile || newTch;
-                    localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(teachers));
+                    localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(teachers)); if (Core) Core.vaultPut('al3lm_teacher_accounts_v1', teachers);
                     localStorage.removeItem('al3lm_explore_guest_mode');
                     localStorage.setItem('al3lm_active_role', 'teacher');
                     localStorage.removeItem('al3lm_owner_gate1_passed');
@@ -2612,12 +2971,12 @@
                     if (cloudTchLogin && cloudTchLogin.ok && cloudTchLogin.profile) {
                         const tProf = cloudTchLogin.profile;
                         teachers[username] = tProf;
-                        localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(teachers));
+                        localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(teachers)); if (Core) Core.vaultPut('al3lm_teacher_accounts_v1', teachers);
                         if (cloudTchLogin.schoolMeta) {
                             const schools = JSON.parse(localStorage.getItem('private_schools_directory') || '[]');
                             const idx = schools.findIndex(s => s.id === cloudTchLogin.schoolMeta.id);
                             if (idx >= 0) schools[idx] = cloudTchLogin.schoolMeta; else schools.push(cloudTchLogin.schoolMeta);
-                            localStorage.setItem('private_schools_directory', JSON.stringify(schools));
+                            localStorage.setItem('private_schools_directory', JSON.stringify(schools)); if (Core) Core.vaultPut('private_schools_directory', schools);
                         }
                         localStorage.removeItem('al3lm_explore_guest_mode');
                         localStorage.setItem('al3lm_active_role', 'teacher');
@@ -2635,7 +2994,10 @@
 
                     const tAcc = teachers[username];
                     if (tAcc && tAcc.pwHash === pwHash) {
-                        callCloudApi({ action: 'sync_teacher', username, pwHash, profile: tAcc, schoolMeta: tAcc.schoolMeta || null });
+                        if (Core) Core.clearAuthFailures();
+                        callCloudApi({ action: 'sync_teacher', username, pwHash, profile: tAcc, schoolMeta: tAcc.schoolMeta || null }).then(r => {
+                            if (!r.ok && Core) Core.enqueueCloudSync({ action: 'sync_teacher', username, pwHash, profile: tAcc, schoolMeta: tAcc.schoolMeta || null });
+                        });
                         localStorage.removeItem('al3lm_explore_guest_mode');
                         localStorage.setItem('al3lm_active_role', 'teacher');
                         localStorage.removeItem('al3lm_owner_gate1_passed');
@@ -2644,7 +3006,7 @@
                         if (tAcc.schoolId && tAcc.schoolId !== 'main') {
                             localStorage.setItem('selected_school_branch', tAcc.schoolId);
                             localStorage.setItem('school_edit_mode', 'true');
-                            localStorage.setItem('edit_mode_owner', tProf?.schoolId || tAcc.schoolId);
+                            localStorage.setItem('edit_mode_owner', tAcc.schoolId);
                         }
                         window.location.href = 'teachers.html';
                         return;
@@ -2656,6 +3018,7 @@
                         s.pinHash === computeHash(password, s.id)
                     );
                     if (matchedSchool) {
+                        if (Core) Core.clearAuthFailures();
                         localStorage.removeItem('al3lm_explore_guest_mode');
                         localStorage.setItem('al3lm_active_role', 'teacher');
                         localStorage.removeItem('al3lm_owner_gate1_passed');
@@ -2669,17 +3032,45 @@
                         return;
                     }
 
+                    // التحقق المحصّن من حساب الإدارة العليا دون أي كلمات مرور افتراضية مكشوفة في المصدر
                     const gate1Cloud = await callCloudApi({ action: 'verify_admin_gate1', username, password });
                     const savedGate1User = (localStorage.getItem('owner_gate1_username') || '').trim().toLowerCase();
+                    const savedGate1Sha256 = localStorage.getItem('owner_gate1_sha256') || '';
                     const savedGate1PassHash = localStorage.getItem('owner_gate1_pass_hash') || '';
-                    const savedOwnerHash = localStorage.getItem('school_admin_pin_hash');
+                    const savedOwnerHash = localStorage.getItem('school_admin_pin_hash') || '';
+                    const enteredSha256 = Core ? await Core.computeSha256Hex(password, 'owner_gate1::' + username) : '';
 
                     const localUserOk = savedGate1User ? (username === savedGate1User) : ['admin', 'الإدارة', 'الادارة'].includes(username);
-                    const localPassOk = savedGate1PassHash
-                        ? (computeHash(password, 'owner_gate1') === savedGate1PassHash)
-                        : (password === 'admin1234' || (savedOwnerHash ? computeHash(password, 'owner_master') === savedOwnerHash : password === '1234'));
+                    let sealedLocalPassOk = false;
+                    if (savedGate1Sha256) {
+                        sealedLocalPassOk = (enteredSha256 === savedGate1Sha256);
+                    } else if (savedGate1PassHash) {
+                        sealedLocalPassOk = (computeHash(password, 'owner_gate1') === savedGate1PassHash);
+                    } else if (savedOwnerHash) {
+                        sealedLocalPassOk = (computeHash(password, 'owner_master') === savedOwnerHash);
+                    }
 
-                    if ((gate1Cloud && gate1Cloud.ok && gate1Cloud.isOwnerGate1) || (!gate1Cloud?.status && localUserOk && localPassOk)) {
+                    // في النسخة المحلية الصرفة غير المتصلة لأول مرة فقط، يمكن لمالك الجهاز تأسيس رمز إدارة مشفّر قوي (٨ خانات فأكثر)
+                    let offlineFirstBootstrapOk = false;
+                    if (window.__AL3LM_IS_LOCAL && !navigator.onLine && !savedGate1Sha256 && !savedGate1PassHash && !savedOwnerHash && localUserOk) {
+                        if (password.length < 8) {
+                            showMsg('🔒 لتأسيس حساب الإدارة المحلي لأول مرة بدون إنترنت، اختر كلمة مرور قوية لا تقل عن 8 خانات.');
+                            return;
+                        }
+                        if (window.confirm('هل تريد اعتماد كلمة المرور المدخلة وتشفيرها بـ SHA-256 كرمز دائم للإدارة على هذه النسخة المحلية؟')) {
+                            offlineFirstBootstrapOk = true;
+                        }
+                    }
+
+                    const cloudVerified = !!(gate1Cloud && gate1Cloud.ok && gate1Cloud.isOwnerGate1);
+                    const offlineSealedVerified = (!gate1Cloud?.status && localUserOk && (sealedLocalPassOk || offlineFirstBootstrapOk));
+
+                    if (cloudVerified || offlineSealedVerified) {
+                        if (Core) Core.clearAuthFailures();
+                        if (enteredSha256) {
+                            localStorage.setItem('owner_gate1_username', username);
+                            localStorage.setItem('owner_gate1_sha256', enteredSha256);
+                        }
                         localStorage.removeItem('al3lm_explore_guest_mode');
                         localStorage.setItem('al3lm_active_role', 'teacher');
                         localStorage.setItem('al3lm_active_teacher_user', rawUser || 'الإدارة');
@@ -2689,6 +3080,7 @@
                         return;
                     }
 
+                    if (Core) Core.recordAuthFailure();
                     showMsg('❌ بيانات دخول المعلم غير صحيحة.');
                 }
             } finally {
@@ -2898,7 +3290,23 @@
         window.location.href = target + '?stage=' + stg + '&year=' + yr + '&school=main&explore=1&from=index';
         return false;
     };
+
+    (function bindSevenCirclesNavigation() {
+        var isLocalFolderMode = (Boolean(window.__AL3LM_IS_LOCAL) || window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || /\.local$/i.test(window.location.hostname));
+        document.querySelectorAll('.seven-social-circles .platform-circle-icon').forEach(function(a) {
+            if (a.classList.contains('current-platform')) {
+                a.addEventListener('click', function(e) { e.preventDefault(); });
+                return;
+            }
+            var folder = a.getAttribute('data-plat-folder');
+            if (isLocalFolderMode && folder) {
+                a.setAttribute('href', '../' + folder + '/index.html');
+                a.removeAttribute('target');
+            }
+        });
+    })();
     </script>
     <script src="al3lm-local-mesh.js"></script>
+    <script src="assets/library_books/library-engine.js"></script>
 </body>
 </html>

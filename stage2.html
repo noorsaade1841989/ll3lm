@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>العلم | مرحلة عبد — الهندسة والمدارات التفاعلية</title>
     <link rel="manifest" href="manifest.json">
+    <script src="assets/al3lm-platform-core.js"></script>
     <link rel="icon" href="cc.ico" type="image/x-icon">
     <meta name="theme-color" content="#064e3b">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@600;700&family=Tajawal:wght@500;700;800&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -2293,6 +2294,11 @@
             clean = clean.replace(/[﴿﴾«»"'()\[\]{}]/g, ' ');
             clean = clean.replace(/\s*\n+\s*/g, ' ، ');
             clean = clean.replace(/\.{2,}/g, ' ، ');
+            // معالجة الوقف العربي الفصيح لمنع «الفتحة الوهمية» عند الفواصل والنقاط ونهاية الجملة (على الكلمات المكونة من حرفين فأكثر)
+            clean = clean.replace(/([\u0621-\u064A][\u064B-\u0652]*[\u0621-\u064A])\u064B\u0627(?=\s*(?:[.،,؛:!؟?\n]|$))/g, '$1\u064E\u0627');
+            clean = clean.replace(/([\u0621-\u064A][\u064B-\u0652]*)\u0627\u064B(?=\s*(?:[.،,؛:!؟?\n]|$))/g, '$1\u064E\u0627');
+            clean = clean.replace(/([\u0621-\u064A][\u064B-\u0652]*)\u0629[\u064B-\u0652]*(?=\s*(?:[.،,؛:!؟?\n]|$))/g, '$1\u0647\u0652');
+            clean = clean.replace(/([\u0621-\u064A][\u064B-\u0652]*[\u0621-\u063A\u0641-\u064A])[\u064B-\u0650](?=\s*(?:[.،,؛:!؟?\n]|$))/g, '$1\u0652');
             return clean.replace(/^[،؛:\s]+/, '').replace(/\s+/g, ' ').trim();
         }
 
@@ -5120,7 +5126,15 @@
         try {
             if (typeof speakText === 'function') {
                 speakText(arabicOnly, null, null, { forceSpeak: true });
-            } else if ('speechSynthesis' in window) {
+                return;
+            }
+        } catch (_) {}
+        if (window.Al3lmPlatformCore && typeof window.Al3lmPlatformCore.speakArabicSegment === 'function') {
+            window.Al3lmPlatformCore.speakArabicSegment(arabicOnly, /﴿[^﴾]+﴾/.test(String(text || '')), null);
+            return;
+        }
+        try {
+            if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(arabicOnly);
                 u.lang = 'ar-SA';
@@ -5593,15 +5607,27 @@
                 });
             }
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
-            if (navigator.onLine && stu.username && stu.pwHash) {
+            const Core = window.Al3lmPlatformCore;
+            if (Core && typeof Core.saveStudentAccountsSafe === 'function') {
+                Core.saveStudentAccountsSafe(accounts, activeUser);
+            } else {
+                try { localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts)); } catch (_) {}
+            }
+            if (stu.username && stu.pwHash) {
+                const syncPayload = { action: 'sync_student', username: stu.username, pwHash: stu.pwHash, profile: stu };
                 const syncUrl = localStorage.getItem('al3lm_sync_api_url') || localStorage.getItem('al3lm_tutor_worker_url') || 'https://al-3lm-tutor.noorsaade-1841989.workers.dev';
-                fetch(syncUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'sync_student', username: stu.username, pwHash: stu.pwHash, profile: stu }),
-                    keepalive: true
-                }).catch(() => {});
+                if (navigator.onLine) {
+                    fetch(syncUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(syncPayload),
+                        keepalive: true
+                    }).catch(() => {
+                        if (Core && typeof Core.enqueueCloudSync === 'function') Core.enqueueCloudSync(syncPayload);
+                    });
+                } else if (Core && typeof Core.enqueueCloudSync === 'function') {
+                    Core.enqueueCloudSync(syncPayload);
+                }
             }
         } catch (_) {}
     };

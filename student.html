@@ -30,6 +30,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>مدرسة العلم | بوابة التلميذ وسجل العلامات</title>
     <link rel="manifest" href="manifest.json">
+    <script src="assets/al3lm-platform-core.js"></script>
     <link rel="icon" href="cc.ico" type="image/x-icon">
     <meta name="theme-color" content="#064e3b">
     <meta name="mobile-web-app-capable" content="yes">
@@ -806,6 +807,7 @@
                 <span class="nav-student-title-txt" id="nav-student-title" onclick="toggleStudentLogoMenu(event)" title="اضغط لفتح قائمة البوابة">بوابة التلميذ</span>
 
                 <div class="nav-actions" id="stu-logo-capsules-menu">
+                    <a href="library.html" class="nav-pill-btn" style="border-color:#fde047;color:#fef08a;background:rgba(234,179,8,0.16);">📚 مكتبة مدرسة العلم</a>
                     <button type="button" class="nav-pill-btn" style="border-color:#7dd3fc;color:#fef08a;" onclick="openStudentGuideModal()">📘 دليل التلميذ والأهل</button>
                     <button type="button" class="nav-pill-btn hide-in-pwa" onclick="triggerInstallPWA()">📲 تثبيت التطبيق</button>
                     <button type="button" class="nav-pill-btn al3lm-orient-cycle-btn compact-orient" onclick="cycleAl3lmOrientation()">🔄 اتجاه الشاشة: حر</button>
@@ -1041,6 +1043,28 @@
 
         let stu = accounts[activeUser];
 
+        function persistStudentAccountsSafe() {
+            accounts[activeUser] = stu;
+            const Core = window.Al3lmPlatformCore;
+            if (Core && typeof Core.saveStudentAccountsSafe === 'function') {
+                Core.saveStudentAccountsSafe(accounts, activeUser);
+            } else {
+                try { persistStudentAccountsSafe(); } catch (_) {}
+            }
+        }
+
+        // استعادة اللقطة الكاملة من خزان IndexedDB تلقائياً إذا تم تخفيف localStorage سابقاً
+        if (window.Al3lmPlatformCore && typeof window.Al3lmPlatformCore.loadFullStudentAccounts === 'function') {
+            window.Al3lmPlatformCore.loadFullStudentAccounts().then(fullMap => {
+                if (fullMap && fullMap[activeUser] && (stu._progressInVault || !stu.progress || Object.keys(stu.progress).length === 0)) {
+                    Object.assign(accounts, fullMap);
+                    stu = accounts[activeUser];
+                    delete stu._progressInVault;
+                    if (typeof renderDashboard === 'function') renderDashboard();
+                }
+            }).catch(() => {});
+        }
+
         const CLOUD_SYNC_API = localStorage.getItem('al3lm_sync_api_url')
                             || localStorage.getItem('al3lm_tutor_worker_url')
                             || 'https://al-3lm-tutor.noorsaade-1841989.workers.dev';
@@ -1049,18 +1073,28 @@
         function pushStudentProfileToCloud() {
             clearTimeout(_cloudPushTimer);
             _cloudPushTimer = setTimeout(async () => {
-                if (!navigator.onLine || !stu || !stu.username || !stu.pwHash) return;
+                if (!stu || !stu.username || !stu.pwHash) return;
+                const payload = { action: 'sync_student', username: stu.username, pwHash: stu.pwHash, profile: stu };
+                const Core = window.Al3lmPlatformCore;
+                if (!navigator.onLine) {
+                    if (Core && typeof Core.enqueueCloudSync === 'function') Core.enqueueCloudSync(payload);
+                    return;
+                }
                 try {
                     const res = await fetch(CLOUD_SYNC_API, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'sync_student', username: stu.username, pwHash: stu.pwHash, profile: stu })
+                        body: JSON.stringify(payload)
                     });
                     const stLine = document.getElementById('cloud-sync-status-line');
                     if (res.ok && stLine) {
                         stLine.textContent = '☁️ تمت مزامنة علاماتك وتقدمك سحابياً — يمكنك المتابعة من أي جهاز آخر باسم المستخدم وكلمة المرور.';
+                    } else if (!res.ok && Core && typeof Core.enqueueCloudSync === 'function') {
+                        Core.enqueueCloudSync(payload);
                     }
-                } catch (_) {}
+                } catch (_) {
+                    if (Core && typeof Core.enqueueCloudSync === 'function') Core.enqueueCloudSync(payload);
+                }
             }, 400);
         }
 
@@ -1092,7 +1126,7 @@
                         stu.assignedYear = remote.assignedYear;
                     }
                     accounts[activeUser] = stu;
-                    localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+                    persistStudentAccountsSafe();
                     renderDashboard();
                     pushStudentProfileToCloud();
                 }
@@ -1141,7 +1175,7 @@
             }
             stu.progress = snap;
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
         }
 
         function computeStudentLiveMetrics() {
@@ -1305,7 +1339,7 @@
             stu.lastActiveAt = new Date().toISOString();
             stu.stats = { curWeek, curSubj, pct, scoreLabel, strongestSeal, weakestSeal };
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
             return { yr, stg, curWeek, curSubj, pct, scoreLabel, cycleUnitStates, strongestSeal, weakestSeal, SEAL_SHORT_NAMES };
         }
 
@@ -1416,7 +1450,7 @@
                 stu.schoolBranch = inc.id;
                 localStorage.setItem('selected_school_branch', inc.id);
                 accounts[activeUser] = stu;
-                localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+                persistStudentAccountsSafe();
                 populateSchoolDropdown();
                 renderDashboard();
                 pushStudentProfileToCloud();
@@ -1511,7 +1545,7 @@
             stu.schoolBranch = branchId || 'main';
             localStorage.setItem('selected_school_branch', stu.schoolBranch);
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
             renderDashboard();
             showToast('✅ تم تحديث المدرسة المرتبطة بحسابك.');
         };
@@ -1537,7 +1571,7 @@
                     stu.schoolBranch = inc.id;
                     localStorage.setItem('selected_school_branch', inc.id);
                     accounts[activeUser] = stu;
-                    localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+                    persistStudentAccountsSafe();
                     populateSchoolDropdown();
                     renderDashboard();
                     showToast(`✅ تمت إضافة وربط مدرسة (${inc.name}) بحسابك!`);
@@ -1558,7 +1592,7 @@
             const branch = stu.schoolBranch || 'main';
             stu.lastVisitStatus = 'studying';
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
             localStorage.setItem('selected_school_year', String(yr));
             localStorage.setItem('selected_stage_group', String(stg));
             localStorage.setItem('selected_school_branch', branch);
@@ -1581,7 +1615,7 @@
             localStorage.setItem('selected_school_year', String(stu.assignedYear));
             localStorage.setItem('selected_stage_group', String(Math.ceil(stu.assignedYear / 7)));
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
             renderDashboard();
             pushStudentProfileToCloud();
             showToast(`🎉 مبارك الترقية! أنت الآن في السنة (${stu.assignedYear}).`);
@@ -1773,7 +1807,7 @@
             stu.reminderEnabled = true;
             localStorage.removeItem(`al3lm_alarm_fired_${stu.username}`);
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
 
             const perm = await requestMobileNotificationPermission();
             updateAlarmBannerUI();
@@ -1857,7 +1891,7 @@
             stu.reminderEnabled = false;
             clearInterval(alarmIntervalId);
             accounts[activeUser] = stu;
-            localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+            persistStudentAccountsSafe();
             updateAlarmBannerUI();
             showToast('🔕 تم إيقاف جرس التذكير.');
         };
@@ -1989,7 +2023,7 @@
                 document.getElementById('hero-lesson-desc').textContent = `المحطة القادمة جاهزة لك: حرف (${ABJAD[(m.curWeek - 1) % 28]}) — الوحدة (${m.curWeek})`;
                 stu.lastVisitStatus = 'ready_return';
                 accounts[activeUser] = stu;
-                localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(accounts));
+                persistStudentAccountsSafe();
             } else {
                 wrapBanner.classList.remove('show');
                 document.getElementById('hero-greeting').textContent =

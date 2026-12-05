@@ -37,6 +37,7 @@
 
 	<!-- إعدادات تحويل المنصة إلى تطبيق مستقل (PWA) بملء الشاشة على جميع الأجهزة -->
 	<link rel="manifest" href="manifest.json">
+	<script src="assets/al3lm-platform-core.js"></script>
 	<link rel="icon" href="cc.ico" type="image/x-icon">
 	<meta name="theme-color" content="#1a1a1a">
 	<meta name="mobile-web-app-capable" content="yes">
@@ -728,6 +729,9 @@
 				<h1 onclick="toggleTeacherLogoMenu(event)" style="cursor:pointer;" title="اضغط لفتح قائمة البوابة">بوابة المعلم</h1>
 
 				<div class="top-left-controls" id="top-left-controls-bar">
+					<a href="library.html" class="portal-top-btn" style="background:rgba(234,179,8,0.18);color:#fef08a;border:1.5px solid #fde047;text-decoration:none;" onclick="document.getElementById('top-left-controls-bar')?.classList.remove('open');">
+						<span class="btn-ico">📚</span><span class="btn-lbl">مكتبة مدرسة العلم</span>
+					</a>
 					<button type="button" class="portal-top-btn" style="background:rgba(15,23,42,0.92);color:#fef08a;border:1.5px solid #7dd3fc;" onclick="document.getElementById('top-left-controls-bar')?.classList.remove('open'); openTeacherEditExportGuideModal();">
 						<span class="btn-ico">📘</span><span class="btn-lbl">دليل التعديل والتصدير</span>
 					</button>
@@ -1052,9 +1056,9 @@
 				<div id="change-pin-section" class="sub-section-box" style="text-align:right;">
 					<div style="font-size:0.78rem; color:#7dd3fc; font-weight:800;">١. بيانات البوابة الأولى (في صفحة الدخول index لإظهار زر خزنة الإدارة):</div>
 					<input type="text" id="admin-gate1-user" class="admin-pass-field" placeholder="اسم مستخدم الإدارة للبوابة الأولى (الافتراضي: الإدارة أو admin)">
-					<input type="password" id="admin-gate1-pass" class="admin-pass-field" placeholder="كلمة المرور الأولى للدخول العام (الافتراضي: admin1234)">
+					<input type="password" id="admin-gate1-pass" class="admin-pass-field" placeholder="كلمة المرور الأولى الجديدة للدخول العام (اتركها فارغة إن لم ترد تغييرها)">
 					<div style="font-size:0.78rem; color:#fde047; font-weight:800; margin-top:4px;">٢. الرمز السري الثاني (لفتح هذه الخزنة والتحليلات والحذف):</div>
-					<input type="password" id="admin-new-pass" class="admin-pass-field" placeholder="الرمز السري الثاني الجديد (الافتراضي: 1234 — اتركه فارغاً إن لم ترد تغييره)">
+					<input type="password" id="admin-new-pass" class="admin-pass-field" placeholder="الرمز السري الثاني الجديد للخزنة (اتركه فارغاً إن لم ترد تغييره)">
 					<input type="password" id="admin-confirm-pass" class="admin-pass-field" placeholder="تأكيد الرمز السري الثاني الجديد">
 					<input type="text" id="admin-owner-recovery" class="admin-pass-field" placeholder="كلمة أمان المالك لاسترداد الرمز عند النسيان">
 					<input type="password" id="admin-pinata-jwt" class="admin-pass-field" placeholder="مفتاح Pinata JWT للرفع اللامركزي التلقائي (اختياري)">
@@ -1094,6 +1098,24 @@
 		const DEFAULT_PINATA_JWT = "";
 		const DEFAULT_ADMIN_PIN = "1234";
 		const STANDARD_WARNING_TEXT = "⚠️ رسالة تحذير من إدارة المنصة: إن لم تلتزم بمبادئ الآداب العامة فسيقوم الموقع بحذف المدرسة نهائياً.";
+
+				function saveStudentMapSafeInTeacherPortal(stuMap) {
+			if (window.Al3lmPlatformCore && typeof window.Al3lmPlatformCore.saveStudentAccountsSafe === 'function') {
+				window.Al3lmPlatformCore.saveStudentAccountsSafe(stuMap);
+			} else {
+				try { localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(stuMap)); } catch (_) {}
+			}
+		}
+		function saveTeacherMapSafeInTeacherPortal(tchMap) {
+			try { localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(tchMap)); } catch (_) {}
+			if (window.Al3lmPlatformCore && typeof window.Al3lmPlatformCore.vaultPut === 'function') {
+				window.Al3lmPlatformCore.vaultPut('al3lm_teacher_accounts_v1', tchMap);
+			}
+		}
+		// مزامنة خزان IndexedDB مع حسابات التلاميذ عند فتح بوابة المعلم
+		if (window.Al3lmPlatformCore && typeof window.Al3lmPlatformCore.loadFullStudentAccounts === 'function') {
+			window.Al3lmPlatformCore.loadFullStudentAccounts().catch(() => {});
+		}
 
 		function computeSecureHash(rawStr, salt = "3lm_sacred_salt_v2") {
 			const str = `${salt}::${String(rawStr || '').trim()}`;
@@ -1829,9 +1851,18 @@
 				candidates = schools.filter(s => s.id === selectedId);
 			}
 
+			const Core = window.Al3lmPlatformCore;
+			if (Core && typeof Core.checkAuthLockout === 'function') {
+				const lockState = Core.checkAuthLockout();
+				if (lockState.locked) {
+					showAdminFeedback(`⏳ تم إيقاف المحاولات مؤقتاً لحماية المدرسة؛ يرجى الانتظار ${lockState.remainingSec} ثانية.`, false);
+					return;
+				}
+			}
 			const matchedSchool = candidates.find(s => verifySchoolPin(s, enteredPin));
 
 			if (matchedSchool) {
+				if (Core && typeof Core.clearAuthFailures === 'function') Core.clearAuthFailures();
 				localStorage.setItem('school_edit_mode', 'true');
 				localStorage.setItem('edit_mode_owner', matchedSchool.id);
 				currentSelectedSchoolId = matchedSchool.id;
@@ -2127,6 +2158,14 @@
 		async function unlockOwnerPanel() {
 			const entered = document.getElementById('owner-master-pin-input').value.trim();
 			if (!entered) return;
+			const Core = window.Al3lmPlatformCore;
+			if (Core && typeof Core.checkAuthLockout === 'function') {
+				const lockState = Core.checkAuthLockout();
+				if (lockState.locked) {
+					showOwnerFeedback(`⏳ تم إيقاف المحاولات مؤقتاً لحماية الخزنة؛ يرجى الانتظار ${lockState.remainingSec} ثانية.`, false);
+					return;
+				}
+			}
 			const syncApi = localStorage.getItem('al3lm_sync_api_url') || localStorage.getItem('al3lm_tutor_worker_url') || 'https://al-3lm-tutor.noorsaade-1841989.workers.dev';
 			let cloudVerified = null;
 			if (navigator.onLine) {
@@ -2140,16 +2179,28 @@
 					else if (r.status === 403) cloudVerified = false;
 				} catch (_) {}
 			}
-			const isOk = (cloudVerified !== null) ? cloudVerified : verifyOwnerMasterPin(entered);
+			let localOk = verifyOwnerMasterPin(entered);
+			const savedGate2Sha = localStorage.getItem('school_admin_pin_sha256') || '';
+			if (savedGate2Sha && Core && typeof Core.computeSha256Hex === 'function') {
+				const enteredSha = await Core.computeSha256Hex(entered, 'owner_master_v2');
+				localOk = (enteredSha === savedGate2Sha);
+			}
+			const isOk = (cloudVerified !== null) ? cloudVerified : localOk;
 			if (isOk) {
+				if (Core && typeof Core.clearAuthFailures === 'function') Core.clearAuthFailures();
 				isOwnerSessionUnlocked = true;
 				window._ownerMasterPinSession = entered;
 				localStorage.setItem('school_admin_pin_hash', computeSecureHash(entered, 'owner_master'));
+				if (Core && typeof Core.computeSha256Hex === 'function') {
+					const sha = await Core.computeSha256Hex(entered, 'owner_master_v2');
+					localStorage.setItem('school_admin_pin_sha256', sha);
+				}
 				document.getElementById('owner-master-pin-input').value = '';
 				document.getElementById('owner-auth-step').style.display = 'none';
 				document.getElementById('owner-controls-panel').style.display = 'flex';
 				showOwnerFeedback('✅ تم التحقق من البوابة السرية الثانية وفتح خزنة الإدارة.', true);
 			} else {
+				if (Core && typeof Core.recordAuthFailure === 'function') Core.recordAuthFailure();
 				showOwnerFeedback('❌ الرمز السري الثاني غير صحيح!', false);
 			}
 		}
@@ -2352,10 +2403,29 @@
 				return;
 			}
 
+			const Core = window.Al3lmPlatformCore;
 			if (jwt) localStorage.setItem('platform_pinata_jwt', jwt);
 			if (ownerRec) localStorage.setItem('owner_recovery_hash', computeSecureHash(ownerRec, 'owner_rec'));
-			if (newGate1User) localStorage.setItem('owner_gate1_username', newGate1User.toLowerCase());
-			if (newGate1Pass) localStorage.setItem('owner_gate1_pass_hash', computeSecureHash(newGate1Pass, 'owner_gate1'));
+			const effectiveGate1User = (newGate1User || localStorage.getItem('owner_gate1_username') || 'admin').trim().toLowerCase();
+			if (newGate1User) {
+				localStorage.setItem('owner_gate1_username', effectiveGate1User);
+				if (!newGate1Pass) localStorage.removeItem('owner_gate1_sha256');
+			}
+			if (newGate1Pass) {
+				localStorage.setItem('owner_gate1_pass_hash', computeSecureHash(newGate1Pass, 'owner_gate1'));
+				if (Core && typeof Core.computeSha256Hex === 'function') {
+					Core.computeSha256Hex(newGate1Pass, 'owner_gate1::' + effectiveGate1User).then(sha => {
+						localStorage.setItem('owner_gate1_sha256', sha);
+					});
+				} else {
+					localStorage.removeItem('owner_gate1_sha256');
+				}
+			}
+			if (newPass && Core && typeof Core.computeSha256Hex === 'function') {
+				Core.computeSha256Hex(newPass, 'owner_master_v2').then(sha => {
+					localStorage.setItem('school_admin_pin_sha256', sha);
+				});
+			}
 
 			const syncApi = localStorage.getItem('al3lm_sync_api_url') || localStorage.getItem('al3lm_tutor_worker_url') || 'https://al-3lm-tutor.noorsaade-1841989.workers.dev';
 			if (navigator.onLine) {
@@ -2656,12 +2726,12 @@
 						if (!s || !s.username) return;
 						curS[s.username] = { ...(curS[s.username] || {}), ...s, stats: { ...(curS[s.username]?.stats || {}), pct: s.pct ?? curS[s.username]?.stats?.pct ?? 0, scoreLabel: s.scoreLabel || curS[s.username]?.stats?.scoreLabel || '0%' } };
 					});
-					localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(curS));
+					saveStudentMapSafeInTeacherPortal(curS);
 				}
 				if (Array.isArray(d.teachers)) {
 					const curT = JSON.parse(localStorage.getItem('al3lm_teacher_accounts_v1') || '{}');
 					d.teachers.forEach(t => { if (t && t.username) curT[t.username] = { ...(curT[t.username] || {}), ...t }; });
-					localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(curT));
+					saveTeacherMapSafeInTeacherPortal(curT);
 				}
 				if (Array.isArray(d.schools)) {
 					const curSc = JSON.parse(localStorage.getItem('private_schools_directory') || '[]');
@@ -2862,7 +2932,7 @@
 				} else if (data.accountType === 'student' && data.username) {
 					const curS = JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
 					curS[data.username] = data;
-					localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(curS));
+					saveStudentMapSafeInTeacherPortal(curS);
 					renderPlatformUsersModal();
 					alert(`✅ تم استلام وحفظ سجل التلميذ (${data.username}) بنجاح!`);
 				} else {
@@ -3074,11 +3144,11 @@
 						if (d && d.ok) {
 							const mapS = {};
 							(d.students || []).forEach(s => { if (s && s.username) mapS[s.username] = s; });
-							localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(mapS));
+							saveStudentMapSafeInTeacherPortal(mapS);
 
 							const mapT = {};
 							(d.teachers || []).forEach(t => { if (t && t.username) mapT[t.username] = t; });
-							localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(mapT));
+							saveTeacherMapSafeInTeacherPortal(mapT);
 						}
 					} else {
 						await pullCloudUsersDirectory();
@@ -3242,11 +3312,11 @@
 			if (role === 'teacher') {
 				const curT = JSON.parse(localStorage.getItem('al3lm_teacher_accounts_v1') || '{}');
 				delete curT[username];
-				localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(curT));
+				saveTeacherMapSafeInTeacherPortal(curT);
 			} else {
 				const curS = JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
 				delete curS[username];
-				localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(curS));
+				saveStudentMapSafeInTeacherPortal(curS);
 			}
 
 			await window.loadAndRenderOwnerAnalytics();
@@ -3372,12 +3442,12 @@
 					if (d.teachers) {
 						const curT = JSON.parse(localStorage.getItem('al3lm_teacher_accounts_v1') || '{}');
 						Object.assign(curT, d.teachers);
-						localStorage.setItem('al3lm_teacher_accounts_v1', JSON.stringify(curT));
+						saveTeacherMapSafeInTeacherPortal(curT);
 					}
 					if (d.students) {
 						const curS = JSON.parse(localStorage.getItem('al3lm_student_accounts_v1') || '{}');
 						Object.assign(curS, d.students);
-						localStorage.setItem('al3lm_student_accounts_v1', JSON.stringify(curS));
+						saveStudentMapSafeInTeacherPortal(curS);
 					}
 					if (Array.isArray(d.privateSchools)) {
 						const curSc = JSON.parse(localStorage.getItem('private_schools_directory') || '[]');
